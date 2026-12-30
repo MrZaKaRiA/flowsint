@@ -24,3 +24,10 @@ export function mergeErrorMessage(error: unknown) {
   }
   return 'Could not merge entities. Refresh the sketch to check its current state.'
 }
+
+export function mergePriority<T extends Pick<GraphNode, 'id'>>(
+  nodes: T[],
+  id?: string
+): T | undefined {
+  return nodes.find((node) => node.id === id) ?? nodes[0]
+}

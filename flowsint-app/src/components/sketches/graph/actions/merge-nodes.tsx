@@ -18,18 +18,20 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { cn, deepObjectDiff } from '@/lib/utils'
 import { sketchService } from '@/api/sketch-service'
 import { useParams } from '@tanstack/react-router'
-import { mergeErrorMessage, mergeRequest } from './merge-request'
+import { mergeErrorMessage, mergePriority, mergeRequest } from './merge-request'
 
 export function MergeDialog() {
   const { id: sketchId } = useParams({ strict: false })
   const selectedNodes = useGraphStore((state) => state.selectedNodes || [])
   const openMergeDialog = useGraphStore((state) => state.openMergeDialog)
   const setOpenMergeDialog = useGraphStore((state) => state.setOpenMergeDialog)
-  const [priorityIndex, setPriorityIndex] = useState(0)
+  const [priorityId, setPriorityId] = useState<string>()
+  const priorityEntity = mergePriority(selectedNodes, priorityId)
+  const handleOpenChange = (open: boolean) => {
+    if (!open) setPriorityId(undefined)
+    setOpenMergeDialog(open)
+  }
 
-  // old/preview are pure functions of selectedNodes + priorityIndex — no
-  // need for state synced via an effect, useMemo computes them directly.
-  const priorityEntity = selectedNodes[priorityIndex]
   const old = useMemo<GraphNode | null>(() => {
     if (selectedNodes.length === 0 || !priorityEntity) return null
     const otherEntitiesToMerge = selectedNodes.filter((node) => node?.id != priorityEntity?.id)
@@ -58,7 +60,7 @@ export function MergeDialog() {
     return toast.promise(
       (async () => {
         await sketchService.mergeNodes(sketchId, body)
-        setOpenMergeDialog(false)
+        handleOpenChange(false)
       })(),
       {
         loading: 'Merging entities...',
@@ -69,7 +71,7 @@ export function MergeDialog() {
   }
 
   return (
-    <Dialog open={openMergeDialog} onOpenChange={setOpenMergeDialog}>
+    <Dialog open={openMergeDialog} onOpenChange={handleOpenChange}>
       <DialogContent className="w-full! max-w-[700px]! max-h-[90vh] overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -105,16 +107,16 @@ export function MergeDialog() {
             </Label>
             <RadioGroup
               className="flex overflow-x-auto w-full gap-2"
-              value={String(priorityIndex)}
-              onValueChange={(value) => setPriorityIndex(parseInt(value, 10))}
+              value={priorityEntity?.id ?? ''}
+              onValueChange={setPriorityId}
             >
-              {selectedNodes.map((node, index) => (
+              {selectedNodes.map((node) => (
                 <NodeDisplayCard
                   key={node.id}
                   id={`priority-${node.id}`}
                   node={node}
                   asRadio
-                  radioValue={String(index)}
+                  radioValue={node.id}
                 />
               ))}
             </RadioGroup>
@@ -135,7 +137,7 @@ export function MergeDialog() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setOpenMergeDialog(false)}
+              onClick={() => handleOpenChange(false)}
             >
               Cancel
             </Button>
