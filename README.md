@@ -80,6 +80,16 @@ docker compose -f docker-compose.prod.yml up -d
 
 This pulls the pre-built images from GitHub Container Registry — no local build needed.
 
+### API exits with code 132 on x86-64
+
+If the API reports `Illegal instruction` during migrations, test the NumPy import separately from the database. From the repository root after environment setup, run:
+
+```sh
+docker compose -f docker-compose.prod.yml run --rm --no-deps --entrypoint /app/.venv/bin/python api -c "import numpy; print(numpy.__version__)"
+```
+
+The Linux x86-64 NumPy 2.4.6 wheel in the API image requires the x86-64-v2 instruction set. AVX2 is not required for this import. If the command also exits with code 132, check which CPU features the guest can see. A VM can hide features that the host supports. On a compatible host, select a virtual CPU model that exposes x86-64-v2 and repeat the test. If the command prints a version, investigate the remaining startup logs before changing CPU settings.
+
 ### First login
 
 Then go to [http://localhost:5173/register](http://localhost:5173/register) and create an account. There are no credentials or account by default.
