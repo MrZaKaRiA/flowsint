@@ -18,6 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { cn, deepObjectDiff } from '@/lib/utils'
 import { sketchService } from '@/api/sketch-service'
 import { useParams } from '@tanstack/react-router'
+import { mergeErrorMessage, mergeRequest } from './merge-request'
 
 export function MergeDialog() {
   const { id: sketchId } = useParams({ strict: false })
@@ -52,27 +53,17 @@ export function MergeDialog() {
     if (!preview) return toast.error('No preview available.')
     if (!selectedNodes.every((n) => n.nodeType === selectedNodes[0].nodeType))
       return toast.error('Cannot merge entities of different types.')
-    const entitiesToMerge = selectedNodes.map((node) => node.id)
-    // Extract only id and data to avoid circular references from neighbors/links
-    const body = JSON.stringify({
-      oldNodes: entitiesToMerge,
-      newNode: {
-        id: preview.id,
-        data: preview.data
-      }
-    })
+    if (!sketchId) return toast.error('Open a sketch before merging entities.')
+    const body = JSON.stringify(mergeRequest(selectedNodes, preview))
     return toast.promise(
       (async () => {
-        await sketchService.mergeNodes(sketchId as string, body)
+        await sketchService.mergeNodes(sketchId, body)
         setOpenMergeDialog(false)
       })(),
       {
         loading: 'Merging entities...',
         success: 'Entities successfully merged.',
-        error: (error) => {
-          console.log(error)
-          return 'Unexpected error during merging.'
-        }
+        error: mergeErrorMessage
       }
     )
   }
