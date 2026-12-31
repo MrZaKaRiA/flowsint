@@ -27,6 +27,9 @@ class InvestigationRepository(BaseRepository[Investigation]):
                 selectinload(Investigation.sketches),
                 selectinload(Investigation.analyses),
                 selectinload(Investigation.owner),
+                selectinload(Investigation.user_roles).selectinload(
+                    InvestigationUserRole.user
+                ),
             )
             .distinct()
             .all()
