@@ -1,6 +1,6 @@
+import { ICONS } from '@/lib/icons'
 import { useState, useRef, useCallback, useEffect, forwardRef, useImperativeHandle } from 'react'
 import {
-  Sparkles,
   ArrowUp,
   Loader2,
   Bot,
@@ -147,7 +147,7 @@ export const AIChatPanel = forwardRef<AIChatPanelHandle, AIChatPanelProps>(
         <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b bg-card/30">
           <div className="flex items-center gap-2">
             <div className="p-1 rounded-md bg-primary/10">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <ICONS.assistant className="h-3.5 w-3.5 text-primary" />
             </div>
             <span className="text-sm font-medium">AI Assistant</span>
           </div>
@@ -249,7 +249,7 @@ function EmptyState({ onPromptClick }: { onPromptClick: (prompt: string) => void
   return (
     <div className="flex flex-col items-center justify-center text-center px-6 py-12">
       <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10 mb-4">
-        <Sparkles className="h-8 w-8 text-primary/30" />
+        <ICONS.assistant className="h-8 w-8 text-primary/30" />
       </div>
       <h3 className="text-sm font-medium mb-1">Template Assistant</h3>
       <p className="text-xs text-muted-foreground mb-6 max-w-[260px] leading-relaxed">

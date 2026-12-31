@@ -1,8 +1,9 @@
+import { ICONS } from '@/lib/icons'
 import { chatCRUDService } from '@/api/chat-service'
 import { useQuery, type UseMutationResult } from '@tanstack/react-query'
 import { SkeletonList } from '../shared/skeleton-list'
 import { Button } from '../ui/button'
-import { ArrowLeft, Trash, Sparkles } from 'lucide-react'
+import { ArrowLeft, Trash } from 'lucide-react'
 import { Chat } from '@/types'
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
 import { formatDistanceToNow } from 'date-fns'
@@ -65,7 +66,7 @@ const ChatHistory = ({
           <div className="relative mb-6">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/10 rounded-full blur-xl animate-pulse"></div>
             <div className="relative bg-gradient-to-br from-primary/10 to-primary/5 rounded-full p-6 border border-primary/20">
-              <Sparkles className="h-8 w-8 text-primary/60" />
+              <ICONS.assistant className="h-8 w-8 text-primary/60" />
             </div>
           </div>
           <div className="space-y-2 max-w-sm">

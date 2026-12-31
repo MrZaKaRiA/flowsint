@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import { useCallback, useState, memo } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,16 +23,7 @@ import { flowService } from '@/api/flow-service'
 import { Link, useParams } from '@tanstack/react-router'
 import { capitalizeFirstLetter } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Search,
-  FileCode2,
-  Zap,
-  PlusIcon,
-  GitBranch,
-  FileX,
-  Sparkles,
-  Settings
-} from 'lucide-react'
+import { Search, PlusIcon, FileX, Settings } from 'lucide-react'
 import { Enricher, Flow } from '@/types'
 import {
   EnricherParamsSheet,
@@ -159,7 +151,7 @@ const LaunchEnricherOrFlowPanel = memo(
                     className="flex-1"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Zap className="h-3 w-3 mr-1" />
+                    <ICONS.enricher className="h-3 w-3 mr-1" />
                     Enrichers
                   </TabsTrigger>
                   <TabsTrigger
@@ -167,7 +159,7 @@ const LaunchEnricherOrFlowPanel = memo(
                     className="flex-1"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <FileCode2 className="h-3 w-3 mr-1" />
+                    <ICONS.flow className="h-3 w-3 mr-1" />
                     Flows
                   </TabsTrigger>
                 </TabsList>
@@ -267,7 +259,7 @@ const LaunchEnricherOrFlowPanel = memo(
                             {enrichersSearchQuery ? (
                               <FileX className="h-8 w-8 text-muted-foreground" />
                             ) : (
-                              <FileCode2 className="h-8 w-8 text-muted-foreground" />
+                              <ICONS.flow className="h-8 w-8 text-muted-foreground" />
                             )}
                           </div>
                         </div>
@@ -283,7 +275,7 @@ const LaunchEnricherOrFlowPanel = memo(
                         </div>
                         {!enrichersSearchQuery && (
                           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                            <Sparkles className="h-3 w-3" />
+                            <ICONS.enricher className="h-3 w-3" />
                             <span>Enrichers will appear here when available</span>
                           </div>
                         )}
@@ -386,7 +378,7 @@ const LaunchEnricherOrFlowPanel = memo(
                             {flowsSearchQuery ? (
                               <FileX className="h-8 w-8 text-muted-foreground" />
                             ) : (
-                              <GitBranch className="h-8 w-8 text-muted-foreground" />
+                              <ICONS.flow className="h-8 w-8 text-muted-foreground" />
                             )}
                           </div>
                         </div>
@@ -403,7 +395,7 @@ const LaunchEnricherOrFlowPanel = memo(
                         {!flowsSearchQuery && (
                           <div className="space-y-4">
                             <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                              <Zap className="h-3 w-3" />
+                              <ICONS.flow className="h-3 w-3" />
                               <span>Create your first flow to get started</span>
                             </div>
                             <Link to="/dashboard/flows">
