@@ -79,7 +79,7 @@ const NodeRenderer = memo(
         )}
         <button
           className={cn(
-            'flex-1 flex truncate mt-0 text-sm font-medium overflow-hidden duration-0 items-center justify-start p-4 !py-5 rounded-none text-left h-full'
+            'flex-1 flex truncate mt-0 text-[13px] overflow-hidden duration-0 items-center justify-start p-4 !py-5 rounded-none text-left h-full'
           )}
           onClick={handleClick}
         >
@@ -247,20 +247,20 @@ const NodesPanel = memo(({ nodes, isLoading }: { nodes: GraphNode[]; isLoading?:
               <Checkbox onCheckedChange={handleCheckAll} className="mr-1" />
             </div>
           )}
-          <Badge className="h-7" variant={'outline'}>
+          <Badge className="h-7 rounded-full px-2.5" variant={'outline'}>
             <span className="font-semibold">
               {filters?.length || searchQuery
                 ? `${filteredNodes?.length} / ${nodes?.length || 0}`
                 : nodes?.length || 0}
             </span>{' '}
-            <span className="font-normal opacity-60">nodes</span>
+            <span className="font-normal opacity-60">entities</span>
           </Badge>
           <div className="relative grow">
             <Search className="absolute left-2.5 top-1.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search..."
-              className="pl-8 h-7 border-border"
+              className="bg-muted h-7 border-0 pl-8 shadow-none"
               value={searchQuery}
               onChange={handleSearchChange}
             />
@@ -330,9 +330,7 @@ const NodesPanel = memo(({ nodes, isLoading }: { nodes: GraphNode[]; isLoading?:
       <div className="flex-1 min-h-0">
         {!isLoading && filteredNodes?.length === 0 && searchQuery === '' && (
           <div className="text-sm p-4 text-center">
-            <p className="border rounded-md border-dashed p-4 text-center">
-              Drag and drop you first node in the &quot;items&quot; section.
-            </p>
+            <p className="text-muted-foreground p-4">No entities yet.</p>
           </div>
         )}
         {/* {isLoading || !filteredNodes?.length && (

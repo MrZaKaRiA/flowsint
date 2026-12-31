@@ -5,26 +5,20 @@ import { cn } from '@/lib/utils'
 import { useGraphControls } from '@/stores/graph-controls-store'
 import { useGraphStore } from '@/stores/graph-store'
 import {
-  FunnelPlus,
   GitFork,
   GitPullRequestArrow,
   Maximize,
   Merge,
   Minus,
-  RotateCw,
   ZoomIn,
   Focus,
-  Download,
   LassoSelect,
   ChevronDown,
   SquareDashed
 } from 'lucide-react'
 import { memo, useCallback } from 'react'
 import { toast } from 'sonner'
-import Filters from './filters/filters'
-import { SaveStatusIndicator } from './save-status-indicator'
 import { Separator } from '../ui/separator'
-import { ViewToggle } from './view-toggle'
 import { NetworkIcon } from '../icons/network'
 import { useKeyboard } from '@/hooks/use-keyboard'
 import { usePermissions } from '@/hooks/use-can'
@@ -34,9 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { sketchService } from '@/api/sketch-service'
-import { useParams } from '@tanstack/react-router'
-import { exportToPNG } from './graph/utils/export-to-png'
+import { FLOAT_CLASS } from './float'
 import { PathFinder } from './graph/actions/path-finder'
 
 // Tooltip wrapper component to avoid repetition
@@ -67,8 +59,8 @@ export const ToolbarButton = memo(function ToolbarButton({
             variant="ghost"
             size={showLabel ? 'sm' : 'icon'}
             className={cn(
-              'h-7 relative items-center shadow-none',
-              !showLabel && 'w-7',
+              'h-6 rounded-lg relative items-center shadow-none',
+              !showLabel && 'w-6',
               toggled &&
                 'bg-primary/30 border-primary/40 text-primary hover:bg-primary/40 hover:text-primary'
             )}
@@ -82,40 +74,24 @@ export const ToolbarButton = memo(function ToolbarButton({
           </Button>
         </div>
       </TooltipTrigger>
-      <TooltipContent>{tooltip}</TooltipContent>
+      <TooltipContent side="right">{tooltip}</TooltipContent>
     </Tooltip>
   )
 })
 
-const FloatingBar = ({
-  children,
-  className
-}: {
-  children: React.ReactNode
-  className?: string
-}) => (
-  <div
-    className={cn(
-      'absolute z-50 flex items-center gap-0.5 rounded-lg border bg-card p-1',
-      className
-    )}
-  >
-    {children}
-  </div>
+const FloatingBar = ({ children }: { children: React.ReactNode }) => (
+  <div className={cn(FLOAT_CLASS, 'static w-8 flex-col gap-0.5 py-1')}>{children}</div>
 )
 
 export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean }) {
   const { confirm } = useConfirm()
   const { canEdit } = usePermissions()
-  const { id: sketchId } = useParams({ strict: false })
   const view = useGraphControls((s) => s.view)
-  const setView = useGraphControls((s) => s.setView)
   const zoomToFit = useGraphControls((s) => s.zoomToFit)
   const zoomToSelection = useGraphControls((s) => s.zoomToSelection)
   const zoomIn = useGraphControls((s) => s.zoomIn)
   const zoomOut = useGraphControls((s) => s.zoomOut)
   const regenerateLayout = useGraphControls((s) => s.regenerateLayout)
-  const refetchGraph = useGraphControls((s) => s.refetchGraph)
   const isSelectorModeActive = useGraphControls((s) => s.isSelectorModeActive)
   const setIsSelectorModeActive = useGraphControls((s) => s.setIsSelectorModeActive)
   const selectionMode = useGraphControls((s) => s.selectionMode)
@@ -123,21 +99,12 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
   const selectedNodes = useGraphStore((s) => s.selectedNodes)
   const setOpenAddRelationDialog = useGraphStore((state) => state.setOpenAddRelationDialog)
   const setOpenMergeDialog = useGraphStore((state) => state.setOpenMergeDialog)
-  const filters = useGraphStore((s) => s.filters)
 
   useKeyboard(
     's',
     () => setIsSelectorModeActive(true),
     () => setIsSelectorModeActive(false)
   )
-
-  const handleRefresh = useCallback(() => {
-    try {
-      refetchGraph()
-    } catch {
-      toast.error('Failed to refresh graph data')
-    }
-  }, [refetchGraph])
 
   const handleApplyForceLayout = useCallback(async () => {
     const confirmed = await confirm({
@@ -201,37 +168,13 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
     [setSelectionMode, isSelectorModeActive, setIsSelectorModeActive]
   )
 
-  const handleExport = useCallback(
-    async (format: 'json' | 'png') => {
-      if (!sketchId) return
-      try {
-        if (format === 'png') {
-          await exportToPNG('null', 'null')
-        } else {
-          await sketchService.exportSketch(sketchId, format)
-        }
-        toast.success(`Sketch exported as ${format.toUpperCase()}`)
-      } catch (error) {
-        toast.error(
-          `Failed to export sketch: ${error instanceof Error ? error.message : 'Unknown error'}`
-        )
-      }
-    },
-    [sketchId]
-  )
-
   const areExactlyTwoSelected = selectedNodes.length === 2
   const areMergeable =
     selectedNodes.length > 1 && selectedNodes.every((n) => n.nodeType === selectedNodes[0].nodeType)
-  const hasFilters = !(
-    filters.types.every((t) => t.checked) || filters.types.every((t) => !t.checked)
-  )
-
   return (
-    <>
-      {/* Bottom-left: Zoom controls */}
+    <div className="absolute top-12.5 left-2 z-30 flex flex-col gap-2">
       {(view === 'graph' || view === 'map') && (
-        <FloatingBar className="bottom-3 left-3">
+        <FloatingBar>
           <ToolbarButton
             icon={<ZoomIn className="h-4 w-4 opacity-70" />}
             tooltip="Zoom In"
@@ -259,9 +202,8 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
         </FloatingBar>
       )}
 
-      {/* Left middle: Selection, Actions & Layout */}
       {view === 'graph' && (
-        <FloatingBar className="left-3 top-1/2 -translate-y-1/2 flex-col">
+        <FloatingBar>
           <div className="flex flex-col items-center">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -271,7 +213,7 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
                   onClick={handleToggleSelector}
                   disabled={view !== 'graph'}
                   className={cn(
-                    'h-7 w-7 rounded relative items-center shadow-none',
+                    'h-6 w-6 rounded-lg relative items-center shadow-none',
                     isSelectorModeActive &&
                       'bg-primary/30 border-primary/40 text-primary hover:bg-primary/40 hover:text-primary'
                   )}
@@ -283,7 +225,7 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
                   )}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Select (hold S)</TooltipContent>
+              <TooltipContent side="right">Select (hold S)</TooltipContent>
             </Tooltip>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -295,7 +237,7 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
                         size="icon"
                         disabled={view !== 'graph'}
                         className={cn(
-                          'h-3! w-5 px-0 rounded relative items-center shadow-none',
+                          'h-3! w-5 px-0 rounded-lg relative items-center shadow-none',
                           isSelectorModeActive &&
                             'bg-primary/30 border-primary/40 text-primary hover:bg-primary/40 hover:text-primary'
                         )}
@@ -303,7 +245,7 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
                         <ChevronDown className="h-3 w-3 opacity-50" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Selection mode</TooltipContent>
+                    <TooltipContent side="right">Selection mode</TooltipContent>
                   </Tooltip>
                 </div>
               </DropdownMenuTrigger>
@@ -356,53 +298,6 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
           />
         </FloatingBar>
       )}
-
-      <FloatingBar className="top-3 left-1/2 -translate-x-1/2">
-        <ViewToggle view={view} setView={setView} />
-        <Separator orientation="vertical" className="h-5" />
-        <Filters>
-          <ToolbarButton
-            disabled={isLoading}
-            icon={<FunnelPlus className={cn('h-4 w-4 opacity-70')} />}
-            tooltip="Filters"
-            toggled={hasFilters}
-          />
-        </Filters>
-      </FloatingBar>
-
-      {/* Top right: Status, Export, Reload */}
-      <FloatingBar className="top-3 right-3">
-        <SaveStatusIndicator />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={isLoading}
-                    className="h-7 w-7 relative items-center shadow-none"
-                  >
-                    <Download className="h-4 w-4 opacity-70" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Export</TooltipContent>
-              </Tooltip>
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-[140px]">
-            <DropdownMenuItem onClick={() => handleExport('json')}>Export as JSON</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleExport('png')}>Export as PNG</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <ToolbarButton
-          onClick={handleRefresh}
-          disabled={isLoading}
-          icon={<RotateCw className={cn('h-4 w-4 opacity-70', isLoading && 'animate-spin')} />}
-          tooltip="Refresh"
-        />
-      </FloatingBar>
-    </>
+    </div>
   )
 })

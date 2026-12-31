@@ -9,6 +9,7 @@ import { StatusBar } from './status-bar'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
 import { useParams } from '@tanstack/react-router'
+import { InspectorDrawer } from '../sketches/details-panel/inspector-drawer'
 
 interface LayoutProps {
   children: ReactNode
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps) {
           </div>
           <StatusBar />
         </div>
+        <InspectorDrawer />
       </div>
     ),
     [isOpenConsole, flowId, hasOwnHeader, children]

@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import React, { memo, useCallback, useState } from 'react'
 import { enricherService } from '@/api/enricher-service'
 import { flowService } from '@/api/flow-service'
@@ -7,16 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-  FileCode2,
-  Search,
-  Info,
-  Zap,
-  BadgeCheck,
-  BadgeAlert,
-  Settings,
-  SquareArrowOutUpRight
-} from 'lucide-react'
+import { Search, Info, BadgeCheck, BadgeAlert, Settings, SquareArrowOutUpRight } from 'lucide-react'
 import { Enricher, Flow, GraphNode } from '@/types'
 import { useLaunchFlow } from '@/hooks/use-launch-flow'
 import { useLaunchEnricher } from '@/hooks/use-launch-enricher'
@@ -161,11 +153,11 @@ export default function ContextMenu({
                 className="flex-1"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Zap className="h-3 w-3 mr-1" />
+                <ICONS.enricher className="h-3 w-3 mr-1" />
                 Enrichers
               </TabsTrigger>
               <TabsTrigger value="flows" className="flex-1" onClick={(e) => e.stopPropagation()}>
-                <FileCode2 className="h-3 w-3 mr-1" />
+                <ICONS.flow className="h-3 w-3 mr-1" />
                 Flows
               </TabsTrigger>
             </TabsList>
@@ -218,7 +210,7 @@ export default function ContextMenu({
                       className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-muted text-left transition-colors"
                       onClick={(e) => handleEnricherClick(e, enricher)}
                     >
-                      <Zap className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <ICONS.enricher className="h-4 w-4 text-muted-foreground shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium flex gap-1 items-center truncate">
                           <span>
@@ -300,7 +292,7 @@ export default function ContextMenu({
                       className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-muted text-left transition-colors"
                       onClick={(e) => handleFlowClick(e, flow.id)}
                     >
-                      <FileCode2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <ICONS.flow className="h-4 w-4 text-muted-foreground shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="flex items-center gap-1 text-sm font-medium truncate">
                           <span>

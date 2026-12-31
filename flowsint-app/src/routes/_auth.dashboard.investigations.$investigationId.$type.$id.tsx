@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useLoaderData } from '@tanstack/react-router'
+import { createFileRoute, Link, useLoaderData, useParams } from '@tanstack/react-router'
+import AnalysisSkeleton from '@/components/analyses/analysis-skeleton'
 import GraphPanel from '@/components/sketches'
 import { sketchService } from '@/api/sketch-service'
 import { useQuery } from '@tanstack/react-query'
@@ -77,6 +78,16 @@ const GraphPageContent = () => {
   )
 }
 
+function Pending() {
+  const { type } = useParams({ strict: false })
+  if (type === 'analysis') return <AnalysisSkeleton />
+  return (
+    <div className="h-full w-full flex items-center justify-center">
+      <Loader />
+    </div>
+  )
+}
+
 export const Route = createFileRoute('/_auth/dashboard/investigations/$investigationId/$type/$id')({
   loader: async ({ params: { id, type, investigationId } }) => {
     // @ts-expect-error services is keyed by a literal union, type is a plain string
@@ -84,13 +95,7 @@ export const Route = createFileRoute('/_auth/dashboard/investigations/$investiga
     return { params: { id, type, investigationId }, sketch }
   },
 
-  pendingComponent: () => (
-    <div className="h-full w-full flex items-center justify-center">
-      <div className="text-center flex items-center gap-2">
-        <Loader />
-      </div>
-    </div>
-  ),
+  pendingComponent: Pending,
 
   errorComponent: () => (
     <div className="h-full w-full flex items-center justify-center bg-background">

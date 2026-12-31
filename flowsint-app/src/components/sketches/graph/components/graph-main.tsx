@@ -297,8 +297,13 @@ const GraphMain = () => {
     [pendingLaunch, launchEnricher, sketchId]
   )
 
+  // Right-click on a node while others are selected opens the selection menu there.
+  const selectionMenu =
+    background ??
+    (nodeMenu && selectedNodes.length > 0 ? { ...nodeMenu, nodes: selectedNodes } : null)
+
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-background">
+    <div ref={containerRef} className="relative h-full w-full bg-canvas">
       <GraphViewer
         nodes={filteredNodes}
         edges={filteredEdges}
@@ -330,8 +335,8 @@ const GraphMain = () => {
         <NodeContextMenu {...nodeMenu} onRequestParams={setPendingLaunch} />
       )}
       {edgeMenu && <EdgeContextMenu {...edgeMenu} />}
-      {(background || (nodeMenu && selectedNodes.length > 0)) && (
-        <BackgroundContextMenu {...background} onRequestParams={setPendingLaunch} />
+      {selectionMenu && (
+        <BackgroundContextMenu {...selectionMenu} onRequestParams={setPendingLaunch} />
       )}
       <EnricherParamsSheet
         pending={pendingLaunch}

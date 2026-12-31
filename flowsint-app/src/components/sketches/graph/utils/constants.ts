@@ -1,15 +1,41 @@
+let primary: string | undefined
+
+// Canvas cannot resolve var(), so the --primary token (a #rrggbb) is read once
+const brand = (alpha: number) => {
+  primary ||=
+    typeof document === 'undefined'
+      ? ''
+      : getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()
+  const hex = Math.round(alpha * 255)
+    .toString(16)
+    .padStart(2, '0')
+  return `${primary || '#ec615e'}${hex}`
+}
+
 export const GRAPH_COLORS = {
   // Link colors
   LINK_DEFAULT: 'rgba(128, 128, 128, 0.6)',
-  LINK_HIGHLIGHTED: 'rgba(255, 115, 0, 0.68)',
+  get LINK_HIGHLIGHTED() {
+    return brand(0.68)
+  },
   LINK_DIMMED: 'rgba(133, 133, 133, 0.23)',
-  LINK_LABEL_HIGHLIGHTED: 'rgba(255, 115, 0, 0.9)',
+  get LINK_LABEL_HIGHLIGHTED() {
+    return brand(0.9)
+  },
   LINK_LABEL_DEFAULT: 'rgba(180, 180, 180, 0.75)',
   // Node highlight colors
-  NODE_HIGHLIGHT_HOVER: 'rgba(255, 0, 0, 0.3)',
-  NODE_HIGHLIGHT_DEFAULT: 'rgba(255, 165, 0, 0.3)',
-  LASSO_FILL: 'rgba(255, 115, 0, 0.07)',
-  LASSO_STROKE: 'rgba(255, 115, 0, 0.56)',
+  get NODE_HIGHLIGHT_HOVER() {
+    return brand(0.45)
+  },
+  get NODE_HIGHLIGHT_DEFAULT() {
+    return brand(0.3)
+  },
+  get LASSO_FILL() {
+    return brand(0.07)
+  },
+  get LASSO_STROKE() {
+    return brand(0.56)
+  },
   // Text colors
   TEXT_LIGHT: '#161616',
   TEXT_DARK: '#FFFFFF',
