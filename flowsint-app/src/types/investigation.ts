@@ -14,6 +14,7 @@ export interface Investigation {
   last_updated_at: string
   owner: Profile
   owner_id: string
+  collaborators?: Profile[]
   status: string
   current_user_role: InvestigationRole | null
 }

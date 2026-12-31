@@ -216,7 +216,13 @@ function CustomTypeEditor() {
   if (!isNew && isLoading) {
     return (
       <div className="h-full w-full overflow-y-auto bg-background">
-        <div className="max-w-6xl mx-auto px-8 py-12">
+        <div className="border-b border-border/40">
+          <div className="max-w-6xl mx-auto px-8 py-3 flex items-center justify-between">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-8 w-36" />
+          </div>
+        </div>
+        <div className="max-w-6xl mx-auto px-8 py-10">
           <div className="flex items-center gap-4 mb-10">
             <Skeleton className="h-[52px] w-[52px] rounded-xl" />
             <div className="space-y-2 flex-1">

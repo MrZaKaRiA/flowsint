@@ -1,3 +1,5 @@
+import { ICONS } from '@/lib/icons'
+import { EmptyState } from '@/components/shared/empty-state'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 import { sketchService } from '@/api/sketch-service'
@@ -7,7 +9,7 @@ import { useRef, useState, useMemo, useCallback } from 'react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { Search, ArrowRight, Users, Link, Filter, Trash2 } from 'lucide-react'
+import { Search, ArrowRight, Users, Filter, Trash2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useIcon } from '@/hooks/use-icon'
 import {
@@ -344,17 +346,12 @@ export default function RelationshipsTable() {
 
   if (!relationships || relationships.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center h-full">
-        <div className="text-center space-y-4">
-          <Link className="mx-auto h-12 w-12 text-muted-foreground" />
-          <div>
-            <h3 className="text-lg font-semibold">No relationships found</h3>
-            <p className="text-muted-foreground">
-              This sketch doesn&apos;t have any relationships yet.
-            </p>
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        className="h-full justify-center"
+        icon={ICONS.edges}
+        title="No relationships found"
+        description="This sketch doesn't have any relationships yet."
+      />
     )
   }
 

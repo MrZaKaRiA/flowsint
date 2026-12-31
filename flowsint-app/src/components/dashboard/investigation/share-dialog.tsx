@@ -29,90 +29,20 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { UserAvatar } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { X, UserPlus, Crown, Shield, Pencil, Eye, Users, Check } from 'lucide-react'
+import { X, ChevronDown, Shield, Pencil, Eye, Users, Check } from 'lucide-react'
 import { getDisplayName } from '@/lib/user-display'
 import { cn } from '@/lib/utils'
 
-const ROLE_OPTIONS: {
-  value: InvestigationRole
-  label: string
-  icon: typeof Eye
-  className: string
-}[] = [
-  {
-    value: 'admin',
-    label: 'Admin',
-    icon: Shield,
-    className: 'bg-purple-500/15 text-purple-700 border-purple-500/30 dark:text-purple-400'
-  },
-  {
-    value: 'editor',
-    label: 'Editor',
-    icon: Pencil,
-    className: 'bg-blue-500/15 text-blue-700 border-blue-500/30 dark:text-blue-400'
-  },
-  {
-    value: 'viewer',
-    label: 'Viewer',
-    icon: Eye,
-    className: 'bg-zinc-500/15 text-zinc-700 border-zinc-500/30 dark:text-zinc-400'
-  }
+const ROLE_OPTIONS: { value: InvestigationRole; label: string; icon: typeof Eye }[] = [
+  { value: 'admin', label: 'Admin', icon: Shield },
+  { value: 'editor', label: 'Editor', icon: Pencil },
+  { value: 'viewer', label: 'Viewer', icon: Eye }
 ]
-
-const ROLE_BADGE: Record<
-  InvestigationRole,
-  { label: string; icon: typeof Eye; className: string }
-> = {
-  owner: {
-    label: 'Owner',
-    icon: Crown,
-    className: 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-400'
-  },
-  admin: {
-    label: 'Admin',
-    icon: Shield,
-    className: 'bg-purple-500/15 text-purple-700 border-purple-500/30 dark:text-purple-400'
-  },
-  editor: {
-    label: 'Editor',
-    icon: Pencil,
-    className: 'bg-blue-500/15 text-blue-700 border-blue-500/30 dark:text-blue-400'
-  },
-  viewer: {
-    label: 'Viewer',
-    icon: Eye,
-    className: 'bg-zinc-500/15 text-zinc-700 border-zinc-500/30 dark:text-zinc-400'
-  }
-}
 
 function getRoleFromCollaborator(collab: Collaborator): InvestigationRole {
   return (collab.roles[0] ?? 'viewer') as InvestigationRole
-}
-
-const RoleBadge = ({
-  role,
-  className,
-  ...props
-}: { role: InvestigationRole; className?: string } & React.ComponentProps<'div'>) => {
-  const config = ROLE_BADGE[role]
-  const Icon = config.icon
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        'gap-1 text-[11px] font-medium shadow-none px-1.5 py-0 cursor-default',
-        config.className,
-        className
-      )}
-      {...props}
-    >
-      <Icon className="w-3 h-3" />
-      {config.label}
-    </Badge>
-  )
 }
 
 interface ShareDialogProps {
@@ -243,7 +173,6 @@ export function ShareDialog({ investigationId, children }: ShareDialogProps) {
                   if (e.key === 'Escape') setShowSuggestions(false)
                 }}
                 onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                className="h-9"
               />
               {showSuggestions && suggestions.length > 0 && (
                 <div className="absolute z-50 top-full mt-1 w-full rounded-md border bg-popover shadow-lg overflow-hidden">
@@ -269,30 +198,22 @@ export function ShareDialog({ investigationId, children }: ShareDialogProps) {
               )}
             </div>
             <Select value={role} onValueChange={setRole}>
-              <SelectTrigger className="w-[100px] h-9">
+              <SelectTrigger className="w-28 shrink-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {ROLE_OPTIONS.map((opt) => {
-                  const Icon = opt.icon
-                  return (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      <span className="flex items-center gap-1.5">
-                        <Icon className="w-3.5 h-3.5 opacity-60" />
-                        {opt.label}
-                      </span>
-                    </SelectItem>
-                  )
-                })}
+                {ROLE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <Button
               size="sm"
-              className="h-9 px-3"
               onClick={handleInvite}
               disabled={!selectedEmail.trim() || addMutation.isPending}
             >
-              <UserPlus className="w-4 h-4 mr-1.5" />
               Invite
             </Button>
           </div>
@@ -340,16 +261,14 @@ export function ShareDialog({ investigationId, children }: ShareDialogProps) {
                       )}
                     </div>
                     {isOwner ? (
-                      <RoleBadge role="owner" />
+                      <span className="px-2.5 text-sm text-muted-foreground">Owner</span>
                     ) : (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button>
-                            <RoleBadge
-                              role={collabRole}
-                              className="cursor-pointer hover:opacity-80 transition-opacity"
-                            />
-                          </button>
+                          <Button variant="ghost" size="sm" className="font-normal">
+                            {ROLE_OPTIONS.find((o) => o.value === collabRole)?.label}
+                            <ChevronDown className="size-3.5 opacity-50" />
+                          </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="min-w-[140px]">
                           {ROLE_OPTIONS.map((opt) => {
@@ -399,7 +318,7 @@ export function ShareDialog({ investigationId, children }: ShareDialogProps) {
             <Separator />
             <div className="px-5 py-3">
               <p className="text-xs text-muted-foreground">
-                {collaborators.length} member{collaborators.length !== 1 ? 's' : ''} have access
+                {collaborators.length} member{collaborators.length !== 1 ? 's have' : ' has'} access
               </p>
             </div>
           </>

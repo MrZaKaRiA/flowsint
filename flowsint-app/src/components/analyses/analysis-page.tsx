@@ -20,11 +20,7 @@ export const AnalysisPage = ({
   }
 
   if (isLoading) {
-    return (
-      <div className="w-full flex gap-3 max-w-4xl mx-auto flex-col items-start justify-start h-full overflow-hidden p-20">
-        <AnalysisSkeleton />
-      </div>
-    )
+    return <AnalysisSkeleton />
   }
 
   if (isError) {

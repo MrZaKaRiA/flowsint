@@ -1,8 +1,10 @@
+import { EmptyState } from '@/components/shared/empty-state'
+import { ICONS } from '@/lib/icons'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { PlusIcon, FileCode2, Clock, FileX, Upload, FlaskConical, X } from 'lucide-react'
+import { PlusIcon, Clock, Upload, FlaskConical, X } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { SkeletonList } from '@/components/shared/skeleton-list'
@@ -88,11 +90,7 @@ function TemplatesPage() {
       title="Enricher Templates"
       description="Create and manage your enricher templates."
       isLoading={isLoading}
-      loadingComponent={
-        <div className="p-2">
-          <SkeletonList rowCount={6} mode="card" />
-        </div>
-      }
+      loadingComponent={<SkeletonList rowCount={6} mode="card" tabs />}
       error={error}
       errorComponent={
         <ErrorState
@@ -115,10 +113,15 @@ function TemplatesPage() {
             <Upload className="w-4 h-4 mr-2" />
             Import
           </Button>
-          <Button size="sm" onClick={() => navigate({ to: '/dashboard/enrichers/new' as string })}>
-            <PlusIcon className="w-4 h-4 mr-2" />
-            New template
-          </Button>
+          {!!templates?.length && (
+            <Button
+              size="sm"
+              onClick={() => navigate({ to: '/dashboard/enrichers/new' as string })}
+            >
+              <PlusIcon className="w-4 h-4 mr-2" />
+              New template
+            </Button>
+          )}
         </div>
       }
     >
@@ -149,20 +152,19 @@ function TemplatesPage() {
 
       <div style={{ containerType: 'inline-size' }}>
         {!templates?.length ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="rounded-full bg-muted/50 p-4 mb-4">
-              <FileX className="w-8 h-8 text-muted-foreground" />
-            </div>
-            <h3 className="text-xl font-semibold mb-2">No templates yet</h3>
-            <p className="text-muted-foreground mb-6 max-w-md">
-              Get started by creating your first enricher template. Templates allow you to define
-              custom enrichers using YAML configuration.
-            </p>
-            <Button onClick={() => navigate({ to: '/dashboard/enrichers/new' as string })}>
-              <PlusIcon className="w-4 h-4 mr-2" />
+          <EmptyState
+            icon={ICONS.enricher}
+            title="No templates yet"
+            description="Define custom enrichers with a YAML template."
+          >
+            <Button
+              size="sm"
+              onClick={() => navigate({ to: '/dashboard/enrichers/new' as string })}
+            >
+              <PlusIcon className="size-4" />
               Create your first template
             </Button>
-          </div>
+          </EmptyState>
         ) : (
           <Tabs defaultValue="All" className="space-y-6">
             <TabsList className="w-full justify-start h-auto p-1 bg-muted/50 overflow-x-auto hide-scrollbar">
@@ -196,7 +198,7 @@ function TemplatesPage() {
                               {template.name || '(Unnamed template)'}
                             </CardTitle>
                             <Badge variant="outline">
-                              <FileCode2 className="w-4 h-4 text-muted-foreground" />v
+                              <ICONS.enricher className="w-4 h-4 text-muted-foreground" />v
                               {template.version}
                             </Badge>
                           </div>
