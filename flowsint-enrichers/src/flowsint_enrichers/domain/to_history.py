@@ -31,9 +31,9 @@ class DomainToHistoryEnricher(Enricher):
         self,
         sketch_id: Optional[str] = None,
         scan_id: Optional[str] = None,
-        vault=None,
+        vault: Any = None,
         params: Optional[Dict[str, Any]] = None,
-    ):
+    ) -> None:
         super().__init__(
             sketch_id=sketch_id,
             scan_id=scan_id,
@@ -74,8 +74,12 @@ class DomainToHistoryEnricher(Enricher):
         """Find infos related to domains using whoxy api."""
         domains: List[OutputType] = []
         self._extracted_data = []  # Store all extracted data for postprocess
-        self._extracted_individuals = []  # Store extracted individuals for testing
-        self._extracted_organizations = []  # Store extracted organizations for testing
+        self._extracted_individuals: list[
+            Individual
+        ] = []  # Store extracted individuals for testing
+        self._extracted_organizations: list[
+            Organization
+        ] = []  # Store extracted organizations for testing
         api_key = self.get_secret("WHOXY_API_KEY", os.getenv("WHOXY_API_KEY"))
 
         for i, domain in enumerate(data):
@@ -111,7 +115,7 @@ class DomainToHistoryEnricher(Enricher):
                             self.__process_contacts_during_scan(extracted_info)
         return domains
 
-    def __process_contacts_during_scan(self, extracted_info: Dict[str, Any]):
+    def __process_contacts_during_scan(self, extracted_info: Dict[str, Any]) -> None:
         """Process contacts and extract individuals and organizations during scan method."""
         domain_name = extracted_info["domain"].domain
         contacts = extracted_info["contacts"]
@@ -330,24 +334,26 @@ class DomainToHistoryEnricher(Enricher):
                 )
 
             # Process email addresses
-            if individual.email_addresses:
-                for email_obj in individual.email_addresses:
-                    email_str = email_obj.email
-                    if email_str and email_str not in processed_emails:
-                        processed_emails.add(email_str)
-                        email_node = Email(email=email_str)
-                        self.create_node(email_node)
-                        self.create_relationship(individual, email_node, "HAS_EMAIL")
+            for email_obj in Email.parse_many(
+                "email", getattr(individual, "email_addresses", None)
+            ):
+                email_str = email_obj.email
+                if email_str and email_str not in processed_emails:
+                    processed_emails.add(email_str)
+                    email_node = Email(email=email_str)
+                    self.create_node(email_node)
+                    self.create_relationship(individual, email_node, "HAS_EMAIL")
 
             # Process phone numbers
-            if individual.phone_numbers:
-                for phone_obj in individual.phone_numbers:
-                    phone_str = phone_obj.number
-                    if phone_str and phone_str not in processed_phones:
-                        processed_phones.add(phone_str)
-                        phone_node = Phone(number=phone_str)
-                        self.create_node(phone_node)
-                        self.create_relationship(individual, phone_node, "HAS_PHONE")
+            for phone_obj in Phone.parse_many(
+                "number", getattr(individual, "phone_numbers", None)
+            ):
+                phone_str = phone_obj.number
+                if phone_str and phone_str not in processed_phones:
+                    processed_phones.add(phone_str)
+                    phone_node = Phone(number=phone_str)
+                    self.create_node(phone_node)
+                    self.create_relationship(individual, phone_node, "HAS_PHONE")
 
             # Process physical address from contact data
             contact_data = individual_info["contact_data"]

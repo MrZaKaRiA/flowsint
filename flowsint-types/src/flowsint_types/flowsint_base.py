@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Iterator, Optional, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,3 +26,12 @@ class FlowsintType(BaseModel):
 
     # Allow extra keys to support additional properties from the user
     model_config = ConfigDict(extra="allow")
+
+    @classmethod
+    def parse_many(cls, field: str, values: Any) -> Iterator[Self]:
+        """Build one entity per raw value of a free property, skipping invalid ones."""
+        for value in values or []:
+            try:
+                yield value if isinstance(value, cls) else cls(**{field: value})
+            except ValueError:
+                continue

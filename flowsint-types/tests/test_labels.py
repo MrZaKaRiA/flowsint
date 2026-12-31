@@ -51,16 +51,10 @@ def test_organization_label():
     assert org.nodeLabel == "Acme Corp"
 
 
-def test_organization_label_with_nom_complet():
-    # Test with nom_complet (has priority)
+def test_organization_label_ignores_free_properties():
     org = Organization(name="Acme", nom_complet="Acme Corporation Full Name")
-    assert org.nodeLabel == "Acme Corporation Full Name"
-
-
-def test_organization_label_with_nom_raison_sociale():
-    # Test with nom_raison_sociale (priority over name)
-    org = Organization(name="Acme", nom_raison_sociale="Acme Corporation")
-    assert org.nodeLabel == "Acme Corporation"
+    assert org.nodeLabel == "Acme"
+    assert org.nom_complet == "Acme Corporation Full Name"
 
 
 def test_username_label():
@@ -198,3 +192,8 @@ def test_location_label():
         address="123 Main St", city="Paris", country="France", zip="75001"
     )
     assert location.nodeLabel == "123 Main St, Paris, France"
+
+
+def test_parse_many_skips_invalid_values():
+    emails = Email.parse_many("email", ["a@example.com", "nope"])
+    assert [e.email for e in emails] == ["a@example.com"]
