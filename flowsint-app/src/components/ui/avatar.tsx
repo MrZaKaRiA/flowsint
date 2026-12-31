@@ -2,6 +2,7 @@ import * as React from 'react'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import { cn } from '@/lib/utils'
 import { getDisplayName, getInitials } from '@/lib/user-display'
+import { getAvatarColor } from '@/lib/avatar-color'
 import type { Profile } from '@/types'
 import type { User } from '@/stores/auth-store'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -63,10 +64,17 @@ interface UserAvatarProps {
 
 function UserAvatar({ user, size = 'lg', className }: UserAvatarProps) {
   const s = SIZES[size]
+  const initials = getInitials(user)
+  const color = getAvatarColor(initials)
   return (
     <Avatar className={cn(s.root, className)}>
       {user?.avatar_url && <AvatarImage src={user.avatar_url} alt={getDisplayName(user)} />}
-      <AvatarFallback className={s.text}>{getInitials(user)}</AvatarFallback>
+      <AvatarFallback
+        className={cn(s.text, color && 'text-white')}
+        style={{ backgroundColor: color }}
+      >
+        {initials}
+      </AvatarFallback>
     </Avatar>
   )
 }
