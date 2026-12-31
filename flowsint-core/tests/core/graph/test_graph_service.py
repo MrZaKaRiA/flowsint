@@ -682,3 +682,15 @@ class TestInMemoryRepositoryIntegration:
 
         assert repo.get_node_count("sketch-1") == 0
         assert repo.get_node_count("sketch-2") == 1
+
+
+def test_update_relationship_drops_reserved_keys():
+    repo = MagicMock()
+    service = GraphService(sketch_id="sketch-1", repository=repo)
+
+    service.update_relationship("e1", {"label": "KNOWS", "sketch_id": "x", "a": "1"})
+
+    assert repo.update_relationship.call_args.kwargs["rel_obj"] == {
+        "label": "KNOWS",
+        "a": "1",
+    }

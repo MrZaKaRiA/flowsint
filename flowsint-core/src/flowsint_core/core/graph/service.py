@@ -14,14 +14,13 @@ from flowsint_types import FlowsintType
 from .repository import Neo4jGraphRepository
 from .repository_protocol import GraphRepositoryProtocol
 from .serializer import GraphSerializer, TypeResolver
-from .types import GraphData, GraphDict, GraphNode
+from .types import RESERVED_EDGE_KEYS, GraphData, GraphDict, GraphNode
 
 
 class LoggerProtocol(Protocol):
     """Protocol for logger implementations."""
 
-    @staticmethod
-    def graph_append(sketch_id: str, message: Dict[str, Any]) -> None:
+    def graph_append(self, sketch_id: str, message: Dict[str, Any]) -> None:
         """Log a graph append message."""
         ...
 
@@ -102,11 +101,11 @@ class GraphService:
                 node_obj=neo4j_node_dict,
                 sketch_id=self._sketch_id,
             )
-        else:
-            return self._repository.create_node(
-                node_obj=neo4j_node_dict,
-                sketch_id=self._sketch_id,
-            )
+            return None
+        return self._repository.create_node(
+            node_obj=neo4j_node_dict,
+            sketch_id=self._sketch_id,
+        )
 
     def create_node_from_flowsint_type(self, node_obj: FlowsintType) -> str | None:
         """
@@ -134,11 +133,11 @@ class GraphService:
                 node_obj=neo4j_node_dict,
                 sketch_id=self._sketch_id,
             )
-        else:
-            return self._repository.create_node(
-                node_obj=neo4j_node_dict,
-                sketch_id=self._sketch_id,
-            )
+            return None
+        return self._repository.create_node(
+            node_obj=neo4j_node_dict,
+            sketch_id=self._sketch_id,
+        )
 
     def get_sketch_graph(self) -> GraphData:
         graph_data = self.repository.get_sketch_graph(self.sketch_id)
@@ -198,7 +197,7 @@ class GraphService:
         from_element_id: str,
         to_element_id: str,
         rel_label: str = "IS_RELATED_TO",
-    ):
+    ) -> Optional[Dict[str, Any]]:
         return self._repository.create_relationship_by_element_id(
             from_element_id=from_element_id,
             to_element_id=to_element_id,
@@ -257,9 +256,15 @@ class GraphService:
         self, element_id: str, properties: Dict[str, Any]
     ) -> Dict[str, Any] | None:
         """Update a relationship by its element ID."""
+        # "label" is the relationship type, the other reserved keys are not the client's
+        updates = {
+            key: value
+            for key, value in properties.items()
+            if key == "label" or key not in RESERVED_EDGE_KEYS
+        }
         return self._repository.update_relationship(
             element_id=element_id,
-            rel_obj=properties,
+            rel_obj=updates,
             sketch_id=self._sketch_id,
         )
 
@@ -308,7 +313,7 @@ class GraphService:
         if self._enable_batching:
             self._repository.flush_batch()
 
-    def query(self, cypher: str, parameters: Dict[str, Any] = None) -> list:
+    def query(self, cypher: str, parameters: Optional[Dict[str, Any]] = None) -> list:
         """
         Execute a custom Cypher query.
 
@@ -319,7 +324,7 @@ class GraphService:
         Returns:
             List of result records
         """
-        return self._repository.query(cypher, parameters)
+        return self._repository.query(cypher, parameters or {})
 
     def set_batch_size(self, size: int) -> None:
         """
@@ -330,11 +335,11 @@ class GraphService:
         """
         self._repository.set_batch_size(size)
 
-    def __enter__(self):
+    def __enter__(self) -> "GraphService":
         """Context manager entry."""
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
         """Context manager exit - auto-flush batch."""
         if exc_type is None:
             self.flush()
