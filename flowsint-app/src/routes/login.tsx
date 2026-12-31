@@ -103,7 +103,7 @@ function Login() {
               <button
                 type="submit"
                 disabled={login.isPending || methods.formState.isSubmitting}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2"
+                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-button-foreground bg-button focus:outline-none focus:ring-2 focus:ring-offset-2"
               >
                 {login.isPending || methods.formState.isSubmitting ? (
                   <span className="flex items-center">
