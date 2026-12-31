@@ -1,5 +1,6 @@
+import { ICONS } from '@/lib/icons'
 import * as React from 'react'
-import { Fingerprint, Search, Workflow, FileText, Waypoints } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 import {
   CommandDialog,
@@ -34,7 +35,7 @@ function CommandSkeleton() {
   )
 }
 
-export function Command() {
+export function Command({ trigger = 'field' }: { trigger?: 'field' | 'icon' | 'none' }) {
   const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   const navigate = useNavigate()
@@ -118,18 +119,32 @@ export function Command() {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        onClick={() => setOpen(true)}
-        className="text-xs h-8 w-full max-w-3xs border flex rounded-full items-center justify-between hover:border-muted-foreground text-muted-foreground"
-      >
-        <span className="flex items-center gap-2">
-          <Search /> Search Flowsint{' '}
-        </span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-          <span className="text-xs">⌘</span>J
-        </kbd>
-      </Button>
+      {trigger === 'icon' && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7"
+          onClick={() => setOpen(true)}
+          title="Search (⌘J)"
+        >
+          <Search className="size-4 opacity-70" />
+          <span className="sr-only">Search Flowsint</span>
+        </Button>
+      )}
+      {trigger === 'field' && (
+        <Button
+          variant="ghost"
+          onClick={() => setOpen(true)}
+          className="text-xs h-8 w-full max-w-3xs border flex rounded-full items-center justify-between hover:border-muted-foreground text-muted-foreground"
+        >
+          <span className="flex items-center gap-2">
+            <Search /> Search Flowsint{' '}
+          </span>
+          <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+            <span className="text-xs">⌘</span>J
+          </kbd>
+        </Button>
+      )}
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput
           placeholder="Type a command or search..."
@@ -159,7 +174,7 @@ export function Command() {
                             }}
                           >
                             <div className="flex items-center gap-2">
-                              <Fingerprint className="h-4 w-4" />
+                              <ICONS.investigation className="h-4 w-4" />
                               <span className="flex-1">{investigation.name}</span>
                             </div>
                           </CommandItem>
@@ -181,7 +196,7 @@ export function Command() {
                               }}
                             >
                               <div className="flex items-center gap-2 pl-6">
-                                <Waypoints className="h-4 w-4" />
+                                <ICONS.sketch className="h-4 w-4" />
                                 <span className="flex-1">{sketch.title}</span>
                               </div>
                             </CommandItem>
@@ -204,7 +219,7 @@ export function Command() {
                               }}
                             >
                               <div className="flex items-center gap-2 pl-6">
-                                <FileText className="h-4 w-4" />
+                                <ICONS.analysis className="h-4 w-4" />
                                 <span className="flex-1">{analysis.title}</span>
                               </div>
                             </CommandItem>
@@ -223,7 +238,7 @@ export function Command() {
                       }}
                     >
                       <div className="flex items-center gap-2">
-                        <Fingerprint className="h-4 w-4" />
+                        <ICONS.investigation className="h-4 w-4" />
                         <span>All Investigations</span>
                       </div>
                     </CommandItem>
@@ -234,7 +249,7 @@ export function Command() {
                       }}
                     >
                       <div className="flex items-center gap-2">
-                        <Workflow className="h-4 w-4" />
+                        <ICONS.flow className="h-4 w-4" />
                         <span>Enrichers</span>
                       </div>
                     </CommandItem>

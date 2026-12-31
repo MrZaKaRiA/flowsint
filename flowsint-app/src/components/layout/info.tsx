@@ -8,11 +8,10 @@ const InfoDialog = () => {
     <>
       <Dialog>
         <DialogTrigger asChild>
-          <div>
-            <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs">
-              <HelpCircle className="h-3 w-3 opacity-60" />
-            </Button>
-          </div>
+          <Button variant="ghost" size="icon" className="size-7.5 text-foreground/60">
+            <HelpCircle className="size-4.5" strokeWidth={1.5} />
+            <span className="sr-only">About Flowsint</span>
+          </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-2xl">
           <div className="p-2">

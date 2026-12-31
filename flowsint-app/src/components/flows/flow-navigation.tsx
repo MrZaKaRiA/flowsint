@@ -1,5 +1,5 @@
+import { ICONS } from '@/lib/icons'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { UserPlus, Users } from 'lucide-react'
 import RawMaterial from './raw-material'
 import EnrichersList from './flow-list'
 import { useLayoutStore } from '@/stores/layout-store'
@@ -25,11 +25,11 @@ const FlowNavigation = () => {
       >
         <TabsList className="w-full p-0 rounded-none my-0 border-b shrink-0">
           <TabsTrigger value="flows">
-            <Users className="h-3 w-3 opacity-60" /> Flows
+            <ICONS.flow className="h-3 w-3 opacity-60" /> Flows
           </TabsTrigger>
           {flowId && (
             <TabsTrigger value="items">
-              <UserPlus className="h-3 w-3 opacity-60" /> Items
+              <ICONS.enricher className="h-3 w-3 opacity-60" /> Items
             </TabsTrigger>
           )}
         </TabsList>

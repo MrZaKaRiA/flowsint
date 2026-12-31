@@ -22,7 +22,7 @@ export function PageLayout({
   errorComponent
 }: PageLayoutProps) {
   return (
-    <div className="h-full w-full overflow-y-auto bg-background">
+    <div className="h-full w-full overflow-y-auto bg-canvas">
       <div className="border-b border-border z-10">
         <div className="max-w-7xl mx-auto p-8">
           <div className="flex items-center justify-between">

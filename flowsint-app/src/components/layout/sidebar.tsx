@@ -1,88 +1,57 @@
-import { Home, Lock, type LucideIcon, PanelLeft, Workflow, Shapes, Puzzle } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
-import { useLayoutStore } from '@/stores/layout-store'
-import { Button } from '../ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
+import { Link, useLocation } from '@tanstack/react-router'
 import { memo } from 'react'
-import { isMac } from '@/lib/utils'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { NavUser } from '../nav-user'
-import { CONFIG } from '@/config'
+import { ModeToggle } from '../mode-toggle'
+import InfoDialog from './info'
+import { NAV_ITEMS } from './nav-items'
 
-interface NavItem {
-  icon: LucideIcon
-  label: string
-  href?: string
-}
+const ITEM_CLASS =
+  'flex size-7.5 items-center justify-center rounded-md text-foreground/60 hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/10 aria-[current=page]:text-foreground data-active:bg-foreground/10 data-active:text-foreground'
 
 export const Sidebar = memo(() => {
-  const togglePanel = useLayoutStore((s) => s.togglePanel)
-
-  const navItems: NavItem[] = [
-    { icon: Home, label: 'Dashboard', href: '/dashboard/' },
-    { icon: Workflow, label: 'Flows', href: '/dashboard/flows' },
-    { icon: Shapes, label: 'Custom types', href: '/dashboard/custom-types' },
-    { icon: Lock, label: 'Vault', href: '/dashboard/vault' }
-  ]
-
-  if (CONFIG.ENRICHER_TEMPLATES_FEATURE_FLAG)
-    navItems.push({ icon: Puzzle, label: 'Enrichers', href: '/dashboard/enrichers' })
-
-  const commonClasses = 'flex items-center justify-center h-12 w-full rounded-sm hover:bg-muted'
+  const onDashboard = useLocation({
+    select: ({ pathname }) => /^\/dashboard(\/?$|\/investigations)/.test(pathname)
+  })
 
   return (
-    <div className="w-14 border-r h-full flex flex-col shrink-0 bg-card">
-      <div className="flex flex-col items-center gap-1 p-2">
-        {navItems.map((item, index) => {
-          const IconComponent = item.icon
-          const content = (
-            <IconComponent key={index} strokeWidth={1.2} className="h-4 w-4 opacity-70" />
-          )
-          return item.href ? (
-            <TooltipProvider key={index}>
-              <Tooltip>
+    <TooltipProvider>
+      <nav aria-label="Main" className="flex w-11 shrink-0 flex-col items-center pt-2.5 pb-1.5">
+        <Link
+          to="/dashboard"
+          aria-label="Flowsint"
+          activeOptions={{ exact: true }}
+          className="mb-2 flex size-7.5 items-center justify-center"
+        >
+          <span className="h-5.25 w-5.5 bg-foreground [mask:url(/logo.svg)_center/contain_no-repeat]" />
+        </Link>
+        <div className="flex flex-col gap-1.5">
+          {NAV_ITEMS.map(({ icon: Icon, label, href }) => {
+            const isDashboard = href === '/dashboard/'
+            return (
+              <Tooltip key={href}>
                 <TooltipTrigger asChild>
                   <Link
-                    to={item.href}
-                    className={commonClasses}
-                    activeProps={{ className: `${commonClasses}` }}
+                    to={href}
+                    aria-label={label}
+                    className={ITEM_CLASS}
+                    activeOptions={{ exact: isDashboard }}
+                    data-active={(isDashboard && onDashboard) || undefined}
                   >
-                    {content}
+                    <Icon strokeWidth={1.5} className="size-4.5" />
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right">{item.label}</TooltipContent>
+                <TooltipContent side="right">{label}</TooltipContent>
               </Tooltip>
-            </TooltipProvider>
-          ) : (
-            <TooltipProvider key={index}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button className={commonClasses}>{content}</button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{item.label}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )
-        })}
-      </div>
-      <div className="grow"></div>
-      <div className="flex flex-col justify-center items-center p-3 gap-4">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div>
-                <Button variant={'ghost'} onClick={togglePanel}>
-                  <PanelLeft className={`h-12 w-12 transition-transform duration-200`} />
-                </Button>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              Toggle panel
-              <span className="text-[.7rem] ml-1 opacity-60">({isMac ? '⌘' : 'ctrl'}B)</span>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <NavUser />
-      </div>
-    </div>
+            )
+          })}
+        </div>
+        <div className="mt-auto flex flex-col items-center gap-1.5">
+          <ModeToggle />
+          <InfoDialog />
+          <NavUser />
+        </div>
+      </nav>
+    </TooltipProvider>
   )
 })
