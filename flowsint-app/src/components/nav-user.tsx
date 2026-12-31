@@ -30,7 +30,7 @@ export function NavUser() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <div className="h-auto flex items-center justify-center">
-          <Button size="lg" className="p-0 h-auto rounded-full cursor-pointer">
+          <Button variant="ghost" size="lg" className="p-0 h-auto rounded-full cursor-pointer">
             <UserAvatar user={user} />
           </Button>
         </div>
