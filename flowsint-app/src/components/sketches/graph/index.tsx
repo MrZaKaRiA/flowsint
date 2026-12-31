@@ -343,11 +343,17 @@ const GraphViewer: React.FC<GraphViewerProps> = ({
     saveAllNodePositions
   })
 
+  // force-graph repaints its hidden hit canvas at most every 800ms, so clicks miss the
+  // node right after a zoom, pan or drag. A new paint callback makes it flush at once.
+  const [hitVersion, setHitVersion] = useState(0)
+  const refreshHitArea = useCallback(() => setHitVersion((v) => v + 1), [])
+
   const wrappedHandleNodeDragEnd = useCallback(
     (node: GraphNode) => {
       handleNodeDragEnd(node, graphData)
+      refreshHitArea()
     },
-    [handleNodeDragEnd, graphData]
+    [handleNodeDragEnd, graphData, refreshHitArea]
   )
 
   const hasPerformedInitialZoom = useRef(false)
@@ -445,7 +451,9 @@ const GraphViewer: React.FC<GraphViewerProps> = ({
     (node: GraphNode, color: string, ctx: CanvasRenderingContext2D, globalScale: number) => {
       paintNodePointerArea(node, color, ctx, forceSettings, globalScale)
     },
-    [forceSettings]
+    // hitVersion is not read: it only renews the callback identity
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [forceSettings, hitVersion]
   )
 
   const renderNodeCallback = useCallback(
@@ -568,6 +576,7 @@ const GraphViewer: React.FC<GraphViewerProps> = ({
         nodeCanvasObject={renderNodeCallback}
         nodePointerAreaPaint={paintNodePointerAreaCallback}
         onNodeDragEnd={wrappedHandleNodeDragEnd}
+        onZoomEnd={refreshHitArea}
         onEngineStop={handleEngineStop}
         cooldownTicks={allowForces ? forceSettings.cooldownTicks.value : 0}
         cooldownTime={forceSettings.cooldownTime.value}
