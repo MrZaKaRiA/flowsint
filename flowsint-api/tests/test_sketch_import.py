@@ -25,11 +25,11 @@ def import_service(monkeypatch):
     return service
 
 
-def _import(client, db_session, roles):
+def _import(client, db_session, roles, payload={"nodes": [], "edges": []}):
     headers, sketch_id = _seed_user(db_session, roles)
     return client.post(
         f"/api/sketches/{sketch_id}/import/execute",
-        data={"entity_mappings_json": json.dumps({"nodes": [], "edges": []})},
+        files={"entity_mappings": ("mappings.json", json.dumps(payload))},
         headers=headers,
     )
 
@@ -46,3 +46,11 @@ def test_editor_can_import(client, db_session, import_service):
 
     assert res.status_code == 200
     import_service.execute_import.assert_called_once()
+
+
+def test_mappings_over_one_megabyte_are_accepted(client, db_session, import_service):
+    payload = {"nodes": [], "edges": [], "padding": "x" * 2_000_000}
+
+    res = _import(client, db_session, (Role.EDITOR,), payload)
+
+    assert res.status_code == 200
