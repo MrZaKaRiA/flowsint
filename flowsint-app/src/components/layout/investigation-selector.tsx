@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import { useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
@@ -8,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type Investigation } from '@/types/investigation'
 import { investigationService } from '@/api/investigation-service'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { Search, ChevronDown, Plus, FolderOpen } from 'lucide-react'
+import { Search, ChevronsUpDown, Plus } from 'lucide-react'
 import NewInvestigation from '@/components/investigations/new-investigation'
 import { queryKeys } from '@/api/query-keys'
 
@@ -60,14 +61,14 @@ export default function InvestigationSelector() {
                 <span className="text-ellipsis truncate">
                   {currentInvestigation?.name || 'Select an investigation'}
                 </span>
-                <ChevronDown className="w-4 h-4 shrink-0" />
+                <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
               </Button>
             </div>
           </PopoverTrigger>
           <PopoverContent className="w-64 p-0" align="start">
             <div className="p-2 border-b">
               <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search investigations..."
                   value={searchQuery}
@@ -86,7 +87,7 @@ export default function InvestigationSelector() {
                   className="w-full justify-start gap-2 h-auto py-1.5 px-2 rounded-none hover:bg-accent text-sm"
                   onClick={() => handleSelectionChange(investigation.id)}
                 >
-                  <FolderOpen className="w-4 h-4 text-blue-500 shrink-0" />
+                  <ICONS.investigation className="w-4 h-4 text-blue-500 shrink-0" />
                   <span className="text-left truncate">{investigation.name}</span>
                 </Button>
               ))}

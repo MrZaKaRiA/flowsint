@@ -43,7 +43,7 @@ export const LogPanel = memo(() => {
   }
 
   return (
-    <div className="h-full overflow-hidden border-t">
+    <div className="h-full overflow-hidden">
       <TerminalLogViewer logs={logs} onRefresh={refetch} onClear={handleDeleteLogs} />
     </div>
   )

@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import { useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,7 @@ import { type Analysis } from '@/types'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { investigationService } from '@/api/investigation-service'
 import { analysisService } from '@/api/analysis-service'
-import { Waypoints, FileText, Search, ChevronDown, Plus, ArrowLeft, Home } from 'lucide-react'
+import { Search, ChevronDown, Plus, ArrowLeft, Home } from 'lucide-react'
 import NewSketch from '@/components/sketches/new-sketch'
 import { queryKeys } from '@/api/query-keys'
 
@@ -102,7 +103,7 @@ export default function CaseSelector() {
           <PopoverContent className="w-64 p-0" align="start">
             <div className="p-2 border-b">
               <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search sketches and analyses..."
                   value={searchQuery}
@@ -139,7 +140,7 @@ export default function CaseSelector() {
                       className="w-full justify-start gap-2 h-auto py-1.5 px-2 rounded-none hover:bg-accent text-sm"
                       onClick={() => handleSelectionChange(sketch.id)}
                     >
-                      <Waypoints className="w-4 h-4 text-yellow-500 shrink-0" />
+                      <ICONS.sketch className="w-4 h-4 text-yellow-500 shrink-0" />
                       <span className="text-left truncate">{sketch.title}</span>
                     </Button>
                   ))}
@@ -157,7 +158,7 @@ export default function CaseSelector() {
                       className="w-full justify-start gap-2 h-auto py-1.5 px-2 rounded-none hover:bg-accent text-sm"
                       onClick={() => handleSelectionChange(analysis.id)}
                     >
-                      <FileText className="w-4 h-4 text-blue-500 shrink-0" />
+                      <ICONS.analysis className="w-4 h-4 text-blue-500 shrink-0" />
                       <span className="text-left truncate">{analysis.title}</span>
                     </Button>
                   ))}
