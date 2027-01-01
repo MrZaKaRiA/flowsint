@@ -1,10 +1,12 @@
+import { ICONS } from '@/lib/icons'
+import { EmptyState } from '@/components/shared/empty-state'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Map, { Marker, Popup } from 'react-map-gl/maplibre'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useTheme } from '../theme-provider'
-import { Globe, MapPin } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import LoadingSpinner from '@/components/shared/loader'
 import { preloadImage, getCachedImage } from '@/components/sketches/graph/utils/image-cache'
 import { useGraphControls } from '@/stores/graph-controls-store'
@@ -376,15 +378,12 @@ export const MapFromAddress: React.FC<MapFromAddressProps> = ({
   // Empty state
   if (validLocations.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center h-full">
-        <div className="text-center space-y-4">
-          <MapPin className="mx-auto h-12 w-12 text-muted-foreground" />
-          <div>
-            <h3 className="text-lg font-semibold">No location to display</h3>
-            <p className="text-muted-foreground">This sketch doesn&apos;t have any location yet.</p>
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        className="h-full justify-center"
+        icon={ICONS.map}
+        title="No location to display"
+        description="This sketch doesn't have any location yet."
+      />
     )
   }
 

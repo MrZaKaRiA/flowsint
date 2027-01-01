@@ -1,9 +1,11 @@
+import { ICONS } from '@/lib/icons'
+import { EmptyState } from '@/components/shared/empty-state'
 import { useGraphStore } from '@/stores/graph-store'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useRef, useState, useMemo, useCallback, memo } from 'react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Search, Users, Link, Filter, Calendar } from 'lucide-react'
+import { Search, Users, Filter, Calendar } from 'lucide-react'
 import { useIcon } from '@/hooks/use-icon'
 import {
   Select,
@@ -240,15 +242,12 @@ export default function NodesTable({ nodes }: NodesTableProps) {
 
   if (!nodes || nodes.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center h-full">
-        <div className="text-center space-y-4">
-          <Link className="mx-auto h-12 w-12 text-muted-foreground" />
-          <div>
-            <h3 className="text-lg font-semibold">No nodes found</h3>
-            <p className="text-muted-foreground">This sketch doesn&apos;t have any nodes yet.</p>
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        className="h-full justify-center"
+        icon={ICONS.nodes}
+        title="No nodes found"
+        description="This sketch doesn't have any nodes yet."
+      />
     )
   }
 

@@ -1,3 +1,5 @@
+import { ICONS } from '@/lib/icons'
+import { EmptyState } from '@/components/shared/empty-state'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -23,7 +25,7 @@ import {
   TableHeader,
   TableRow
 } from '../components/ui/table'
-import { Loader2, Plus, Trash2, KeyRound } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '../components/use-confirm-dialog'
 import Loader from '@/components/loader'
@@ -118,12 +120,14 @@ function VaultPage() {
       }
       actions={
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm">
-              <Plus className="w-4 h-4 mr-2" />
-              Add API Key
-            </Button>
-          </DialogTrigger>
+          {keys.length > 0 && (
+            <DialogTrigger asChild>
+              <Button size="sm">
+                <Plus className="w-4 h-4 mr-2" />
+                Add API Key
+              </Button>
+            </DialogTrigger>
+          )}
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>Add API Key</DialogTitle>
@@ -174,19 +178,16 @@ function VaultPage() {
     >
       <div className="w-full">
         {keys.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-5">
-            <KeyRound className="w-12 h-12 text-muted-foreground/40" strokeWidth={1.5} />
-            <div className="text-center space-y-2">
-              <h3 className="text-xl font-bold text-foreground">No keys yet</h3>
-              <p className="text-muted-foreground max-w-xs leading-relaxed">
-                Add your first API key to use third-party services in your investigations.
-              </p>
-            </div>
-            <Button onClick={() => setIsAddDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
+          <EmptyState
+            icon={ICONS.vault}
+            title="No keys yet"
+            description="Add your first API key to use third-party services in your investigations."
+          >
+            <Button size="sm" onClick={() => setIsAddDialogOpen(true)}>
+              <Plus className="size-4" />
               Add your first key
             </Button>
-          </div>
+          </EmptyState>
         ) : (
           <Card className="overflow-hidden">
             <CardHeader className="border-b">

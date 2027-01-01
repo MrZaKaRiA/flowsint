@@ -6,12 +6,9 @@ import { InvestigationsList } from '../investigation/investigations-list'
 import { queryKeys } from '@/api/query-keys'
 import { useQuery } from '@tanstack/react-query'
 import { investigationService } from '@/api/investigation-service'
-import { Investigation } from '@/types'
 import { InvestigationSkeleton } from '../investigation/investigation-skeleton'
 
 export function DashboardPage() {
-  const [view, setView] = useState<'grid' | 'list'>('grid')
-  const [filter, setFilter] = useState<'all' | 'active' | 'closed'>('all')
   const [search, setSearch] = useState<string>('')
 
   const {
@@ -28,25 +25,18 @@ export function DashboardPage() {
     return <InvestigationSkeleton />
   }
 
-  const casesCount = investigations.length
-  const activeCasesCount = investigations.filter((i: Investigation) => i.status === 'active').length
-
   return (
     <main className="flex-1 h-full overflow-auto">
       <div className="max-w-7xl mx-auto px-8 py-8">
-        <DashboardHeader search={search} setSearch={setSearch} view={view} setView={setView} />
+        <DashboardHeader
+          search={search}
+          setSearch={setSearch}
+          showCreate={investigations.length > 0}
+        />
         {/* <DashboardStats casesCount={casesCount} activeCasesCount={activeCasesCount} /> */}
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-3">
-            <InvestigationsList
-              search={search}
-              casesCount={casesCount}
-              activeCasesCount={activeCasesCount}
-              investigations={investigations}
-              view={view}
-              filter={filter}
-              setFilter={setFilter}
-            />
+            <InvestigationsList search={search} investigations={investigations} />
           </div>
           {/* <div>
             <RecentActivity />

@@ -1,25 +1,17 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useParams } from '@tanstack/react-router'
+import { CaseOverviewSkeleton } from '@/components/dashboard/investigation/investigation-skeleton'
+import Loader from '@/components/loader'
+import AnalysisSkeleton from '@/components/analyses/analysis-skeleton'
 import { investigationService } from '@/api/investigation-service'
 
-function InvestigationSkeleton() {
+// this route also pends for its sketches and analyses, which are not the overview
+function Pending() {
+  const { type } = useParams({ strict: false })
+  if (!type) return <CaseOverviewSkeleton />
+  if (type === 'analysis') return <AnalysisSkeleton />
   return (
-    <div className="h-full w-full bg-background overflow-y-auto">
-      <div className="max-w-7xl mx-auto p-8 space-y-8">
-        <div className="space-y-4">
-          <div className="w-64 h-8 bg-muted rounded animate-pulse" />
-          <div className="w-96 h-4 bg-muted rounded animate-pulse" />
-          <div className="flex items-center gap-4">
-            <div className="w-20 h-6 bg-muted rounded animate-pulse" />
-            <div className="w-24 h-6 bg-muted rounded animate-pulse" />
-            <div className="w-32 h-6 bg-muted rounded animate-pulse" />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-24 bg-muted rounded-lg animate-pulse" />
-          ))}
-        </div>
-      </div>
+    <div className="flex h-full w-full items-center justify-center">
+      <Loader />
     </div>
   )
 }
@@ -30,5 +22,5 @@ export const Route = createFileRoute('/_auth/dashboard/investigations/$investiga
     return { investigation }
   },
   component: () => <Outlet />,
-  pendingComponent: InvestigationSkeleton
+  pendingComponent: Pending
 })
