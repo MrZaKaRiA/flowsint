@@ -131,7 +131,12 @@ export const sketchService = {
     edges: PreviewEdge[]
   ): Promise<ImportExecutionResult> => {
     const formData = new FormData()
-    formData.append('entity_mappings_json', JSON.stringify({ nodes: entityMappings, edges: edges }))
+    const json = JSON.stringify({ nodes: entityMappings, edges: edges })
+    formData.append(
+      'entity_mappings',
+      new Blob([json], { type: 'application/json' }),
+      'mappings.json'
+    )
 
     return fetchWithAuth(`/api/sketches/${sketchId}/import/execute`, {
       method: 'POST',

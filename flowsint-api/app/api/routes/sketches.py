@@ -6,7 +6,6 @@ from fastapi import (
     BackgroundTasks,
     Depends,
     File,
-    Form,
     HTTPException,
     UploadFile,
     status,
@@ -483,7 +482,8 @@ async def analyze_import_file(
 @update_sketch_timestamp
 async def execute_import(
     sketch_id: str,
-    entity_mappings_json: str = Form(...),
+    # A file part: Starlette caps plain form fields at 1 MB.
+    entity_mappings: UploadFile = File(...),
     background_tasks: BackgroundTasks = BackgroundTasks(),
     db: Session = Depends(get_db),
     current_user: Profile = Depends(get_current_user),
@@ -500,7 +500,7 @@ async def execute_import(
         raise HTTPException(status_code=403, detail="Forbidden")
 
     try:
-        mappings = json.loads(entity_mappings_json)
+        mappings = json.loads(await entity_mappings.read())
         nodes = mappings.get("nodes", [])
         edges = mappings.get("edges", [])
         entity_mapping_inputs = [EntityMappingInput(**m) for m in nodes]
@@ -511,7 +511,7 @@ async def execute_import(
             status_code=400, detail=f"Failed to parse entity_mappings: {str(e)}"
         )
 
-    entity_mappings = [
+    mapped_entities = [
         EntityMapping(
             id=m.id,
             entity_type=m.entity_type,
@@ -532,7 +532,7 @@ async def execute_import(
 
     try:
         result = import_service.execute_import(
-            entity_mappings=entity_mappings,
+            entity_mappings=mapped_entities,
             edges=edges,
         )
     except Exception as e:
