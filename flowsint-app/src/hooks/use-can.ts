@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useLoaderData } from '@tanstack/react-router'
+import { useMatch } from '@tanstack/react-router'
 import type { InvestigationRole } from '@/types'
 
 type Action = 'read' | 'create' | 'update' | 'delete' | 'manage'
@@ -59,14 +59,17 @@ export function useCan(role: InvestigationRole | null | undefined): Permissions 
 
 /**
  * Read permissions from the $investigationId layout route loader data.
- * Works anywhere rendered under that route — including components in
- * RootLayout like DetailsPanel, since the route is active when they render.
+ * RootLayout renders the inspector, which still renders once after that route is
+ * left: no match means no role, hence no rights.
  */
 export function usePermissions(): Permissions {
-  const role = useLoaderData({
+  const match = useMatch({
     from: '/_auth/dashboard/investigations/$investigationId',
-    select: (d: any) => d?.investigation?.current_user_role ?? null,
-    strict: false
-  }) as InvestigationRole | null | undefined
+    shouldThrow: false
+  })
+  const data = match?.loaderData as
+    | { investigation?: { current_user_role?: InvestigationRole | null } }
+    | undefined
+  const role = data?.investigation?.current_user_role ?? null
   return useCan(role)
 }

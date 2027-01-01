@@ -94,14 +94,19 @@ export function CaseHeader({ investigation }: { investigation: Investigation }) 
       <div className="flex-1" />
 
       <div className="mr-2 flex items-center" aria-label="Collaborators on this investigation">
-        <AvatarGroup users={collaborators.map((c) => c.user)} size="md" max={5} />
+        <AvatarGroup
+          users={collaborators.map((c) => c.user)}
+          size="md"
+          max={5}
+          cutLast={canManage}
+        />
         {canManage && (
           <ShareDialog investigationId={investigation.id}>
             <button
               type="button"
               title="Invite"
               aria-label="Invite"
-              className="-ml-1.5 flex size-7 items-center justify-center rounded-full border border-dashed bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="-ml-1.5 flex size-7 items-center justify-center rounded-full border border-dashed text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Plus className="size-3.5" />
             </button>

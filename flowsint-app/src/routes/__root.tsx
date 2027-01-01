@@ -13,7 +13,7 @@ function RootComponent() {
   const { theme } = useTheme()
   return (
     <TutorialProvider>
-      <Toaster offset={{ top: '90px' }} theme={theme} position="top-center" />
+      <Toaster theme={theme} position="bottom-right" />
       <Outlet />
     </TutorialProvider>
   )

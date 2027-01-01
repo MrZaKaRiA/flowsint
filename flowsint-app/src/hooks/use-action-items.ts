@@ -6,8 +6,9 @@ export const useActionItems = (flat = false) => {
   const { data: actionItems, isLoading } = useQuery<ActionItem[]>({
     queryKey: ['actionItems', flat],
     queryFn: () => sketchService.types(flat),
-    refetchOnWindowFocus: false, // Prevent refetch on window focus
-    refetchOnMount: false // Prevent refetch on component mount if data exists
+    // Only an invalidation makes it stale. Not refetchOnMount: false, which would also
+    // ignore the invalidation sent while no consumer was mounted (custom type saved).
+    staleTime: Infinity
   })
   return {
     actionItems,
