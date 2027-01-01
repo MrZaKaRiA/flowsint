@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import {
   Copy,
   Check,
@@ -8,7 +9,6 @@ import {
   CheckCircle2,
   XCircle,
   Keyboard,
-  Sparkles,
   Save
 } from 'lucide-react'
 import type { editor } from 'monaco-editor'
@@ -164,7 +164,7 @@ export function TemplateEditorHeader({
               onClick={onGenerateClick}
               className="h-7 gap-1.5 text-xs"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <ICONS.assistant className="h-3.5 w-3.5" />
               Generate
             </Button>
           </TooltipTrigger>

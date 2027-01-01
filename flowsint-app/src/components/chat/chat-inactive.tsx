@@ -1,5 +1,6 @@
+import { ICONS } from '@/lib/icons'
 import { Link } from '@tanstack/react-router'
-import { KeyRound, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function ChatInactive({ onClose }: { onClose: any }) {
@@ -14,7 +15,7 @@ export default function ChatInactive({ onClose }: { onClose: any }) {
         <X className="h-4 w-4" />
       </Button>
       <div className="w-14 h-14 mb-5 text-muted-foreground/30">
-        <KeyRound className="w-full h-full" strokeWidth={1.5} />
+        <ICONS.vault className="w-full h-full" strokeWidth={1.5} />
       </div>
       <h3 className="text-sm font-medium text-foreground mb-1">API key required</h3>
       <p className="text-sm text-muted-foreground text-center max-w-[260px] mb-5">

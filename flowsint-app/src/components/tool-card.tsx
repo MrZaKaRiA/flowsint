@@ -1,4 +1,5 @@
-import { Terminal, Key } from 'lucide-react'
+import { ICONS } from '@/lib/icons'
+import { Terminal } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import type { Tool } from '@/types'
@@ -48,7 +49,7 @@ export function ToolCard({ tool }: ToolCardProps) {
                 : 'bg-blue-500/15 text-blue-700 text-xs shadow-none border-blue-500/30 flex items-center gap-1'
             }
           >
-            <Key className="h-3 w-3 mr-1" />
+            <ICONS.vault className="h-3 w-3 mr-1" />
             {tool.apiKeyRequired === 'paid' ? 'Paid API Key' : 'Free API Key'}
           </Badge>
         )}

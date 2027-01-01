@@ -1,3 +1,4 @@
+import { ICONS } from '@/lib/icons'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -10,7 +11,7 @@ import {
 import { hexToRgba } from '@/lib/utils'
 import { useNodesDisplaySettings } from '@/stores/node-display-settings'
 import { Link } from '@tanstack/react-router'
-import { FileCode2, Calendar } from 'lucide-react'
+import { Calendar } from 'lucide-react'
 import { memo, useMemo } from 'react'
 
 function CategoryBadge({ category }: { category: string }) {
@@ -49,7 +50,7 @@ export const EnricherItem = memo(({ enricher }: { enricher: any }) => {
         </CardHeader>
         <CardContent className="pb-2">
           <div className="flex items-center text-sm text-muted-foreground">
-            <FileCode2 className="h-4 w-4 mr-1" />
+            <ICONS.flow className="h-4 w-4 mr-1" />
             <span>
               {stepsCount} {stepsCount === 1 ? 'step' : 'steps'}
             </span>
