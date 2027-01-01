@@ -2,7 +2,7 @@ import { memo, useRef, type PointerEvent } from 'react'
 import { useGraphStore } from '@/stores/graph-store'
 import { GraphNode } from '@/types'
 import { GRAPH_COLORS } from '../graph-viewer'
-import { isClick, mergeById, nodeAt } from './selection'
+import { edgeAt, isClick, mergeById, nodeAt } from './selection'
 
 type NodePoints = ([number, number] | [number, number, number])[]
 type NodePointObject = Record<string, NodePoints>
@@ -34,6 +34,7 @@ export function Rectangle({
   const selectedNodes = useGraphStore((s) => s.selectedNodes)
   const setCurrentNodeId = useGraphStore((s) => s.setCurrentNodeId)
   const toggleNodeSelection = useGraphStore((s) => s.toggleNodeSelection)
+  const toggleEdgeSelection = useGraphStore((s) => s.toggleEdgeSelection)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
   const startPointRef = useRef<[number, number] | null>(null)
@@ -42,11 +43,13 @@ export function Rectangle({
   // with shift held, a drag adds to what was already selected
   const keptRef = useRef<GraphNode[]>([])
   const downRef = useRef<[number, number]>([0, 0])
+  const draggedRef = useRef(false)
 
   function handlePointerDown(e: PointerEvent) {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || e.button !== 0) return
 
+    draggedRef.current = false
     canvas.setPointerCapture(e.pointerId)
     keptRef.current = e.shiftKey ? selectedNodes : []
     downRef.current = getRelativeCoordinates(e, canvas)
@@ -83,6 +86,10 @@ export function Rectangle({
     const ctx = ctxRef.current
     const startPoint = startPointRef.current
     if (!canvas || !ctx || !startPoint) return
+
+    // a shaky click must not select anything, and a loop closed on itself is still a drag
+    draggedRef.current ||= !isClick(downRef.current, getRelativeCoordinates(e, canvas))
+    if (!draggedRef.current) return
 
     const currentPoint = getRelativeCoordinates(e, canvas)
 
@@ -134,12 +141,18 @@ export function Rectangle({
   }
 
   function handlePointerUp(e: PointerEvent) {
+    if (e.button !== 0) return
     canvasRef.current?.releasePointerCapture(e.pointerId)
     startPointRef.current = null
     const end = getRelativeCoordinates(e, canvasRef.current)
-    if (e.shiftKey && isClick(downRef.current, end)) {
+    if (e.shiftKey && !draggedRef.current) {
       const node = nodeAt(end, nodes, graph2ScreenCoords)
       if (node) toggleNodeSelection(node, true)
+      else {
+        const edges = useGraphStore.getState().filteredEdges
+        const edge = edgeAt(end, edges, nodes, graph2ScreenCoords)
+        if (edge) toggleEdgeSelection(edge, true)
+      }
     } else if (selectedNodes.length === 1) {
       setCurrentNodeId(selectedNodes[0].id)
     }

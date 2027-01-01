@@ -39,7 +39,12 @@ export const SHORTCUTS = {
     description: 'Hold to activate selection',
     category: 'Graph'
   },
-  linkNodes: { keys: ['Alt'], description: 'Hold and drag to link two nodes', category: 'Graph' },
+  linkNodes: {
+    keys: ['Alt'],
+    description: 'Hold and drag to link two nodes',
+    category: 'Graph',
+    inInputs: true
+  },
   fitView: { keys: ['f'], description: 'Fit to view', category: 'Graph' },
   selectAll: { keys: ['$mod+a'], description: 'Select all nodes', category: 'Graph' },
   graphSettings: {

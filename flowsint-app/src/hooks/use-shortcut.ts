@@ -31,32 +31,50 @@ export function useShortcut(id: ShortcutId, handler: () => void) {
   }, [id, latest])
 }
 
-/** Calls `onChange(true)` while a key is down, `onChange(false)` once it is released. */
+/** Calls `onChange(true)` while a key is down, `onChange(false)` once all are released. */
 export function useHoldShortcut(id: ShortcutId, onChange: (held: boolean) => void) {
   const latest = useLatest(onChange)
 
   useEffect(() => {
-    const { keys } = SHORTCUTS[id]
-    const release = () => latest.current(false)
+    const shortcut = SHORTCUTS[id]
+    const down = new Set<string>()
+    const releaseAll = () => {
+      if (down.size === 0) return
+      down.clear()
+      latest.current(false)
+    }
     const stopPress = tinykeys(
       window,
-      bind(keys, () => latest.current(true))
+      Object.fromEntries(
+        shortcut.keys.map((key) => [
+          key,
+          () => {
+            down.add(key)
+            latest.current(true)
+          }
+        ])
+      ),
+      'inInputs' in shortcut ? { ignore: allowInInputs } : undefined
     )
     // the release must register whatever else is held and wherever the focus went
     const stopRelease = tinykeys(
       window,
-      bind(
-        keys.map((key) => `[Shift]+[Control]+[Alt]+[Meta]+${key}`),
-        release
+      Object.fromEntries(
+        shortcut.keys.map((key) => [
+          `[Shift]+[Control]+[Alt]+[Meta]+${key}`,
+          () => {
+            if (down.delete(key) && down.size === 0) latest.current(false)
+          }
+        ])
       ),
       { event: 'keyup', ignore: () => false }
     )
-    window.addEventListener('blur', release)
+    window.addEventListener('blur', releaseAll)
     return () => {
       stopPress()
       stopRelease()
-      window.removeEventListener('blur', release)
-      release()
+      window.removeEventListener('blur', releaseAll)
+      releaseAll()
     }
   }, [id, latest])
 }
