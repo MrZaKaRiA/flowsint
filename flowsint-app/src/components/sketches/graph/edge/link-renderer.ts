@@ -25,6 +25,7 @@ interface LinkRenderParams {
   highlightLinks: Set<string>
   currentEdge: GraphEdge | null | undefined
   autoColorLinksByNodeType?: boolean
+  showAllLabels?: boolean
   rc: RenderContext
 }
 
@@ -55,7 +56,8 @@ export const renderLink = ({
   highlightLinks,
   currentEdge,
   autoColorLinksByNodeType,
-  rc
+  rc,
+  showAllLabels
 }: LinkRenderParams) => {
   if (globalScale < CONSTANTS.ZOOM_EDGE_DETAIL_THRESHOLD) return
 
@@ -196,8 +198,8 @@ export const renderLink = ({
 
   if (!link.label) return
 
-  // Label (only for highlighted links when zoomed in)
-  if (isHighlighted && globalScale > CONSTANTS.ZOOM_EDGE_DETAIL_THRESHOLD) {
+  // Label (highlighted links when zoomed in, or every link in a preview)
+  if ((isHighlighted || showAllLabels) && globalScale > CONSTANTS.ZOOM_EDGE_DETAIL_THRESHOLD) {
     let textAngle: number
     if (isCurved) {
       const t = 0.5
