@@ -5,6 +5,66 @@ All notable changes to Flowsint will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/flowsint/flowsint/compare/v1.2.15...v1.3.0) (2027-01-01)
+
+
+### Features
+
+* **api:** return the collaborators of each investigation ([37edcb3](https://github.com/flowsint/flowsint/commit/37edcb3f242193e27a6e89f8d50fdc205e6f4a09))
+* **app:** centralize keyboard shortcuts with tinykeys and add shift selection and fit view ([d00b2de](https://github.com/flowsint/flowsint/commit/d00b2de3f274c46894de1e789740587b27a3f7bb))
+* **app:** clear the selection with Escape ([7d9f1aa](https://github.com/flowsint/flowsint/commit/7d9f1aafc76f41f0543a7e1fdfe358f05683be15))
+* **app:** colour avatars by their first letter ([0e404c3](https://github.com/flowsint/flowsint/commit/0e404c3a2348ddca1a4c22d10f6604aeff241935))
+* **app:** disable template enrichers by default ([4320227](https://github.com/flowsint/flowsint/commit/43202277734b786f5cb73ed05eed80f2af70f2a4))
+* **app:** rebuild the sketch view with floating bars and an inspector drawer ([d402554](https://github.com/flowsint/flowsint/commit/d402554871a37c64978bf08c443fc79cdd560f2b))
+* **app:** redesign the list pages, cards and empty states ([229ce4e](https://github.com/flowsint/flowsint/commit/229ce4ee7976996c910ade6aa91068fe9d41de46))
+* **app:** replace the top bar with a left rail and an inset panel ([9bb3bdd](https://github.com/flowsint/flowsint/commit/9bb3bddfe0605306d63746a227aa381b5aea33ce))
+* **app:** show platform shortcut hints in tooltips ([4661649](https://github.com/flowsint/flowsint/commit/466164902bdbf95e0ea2682f2d7e86b9634c624f))
+* **app:** toggle the theme in one click ([deae56b](https://github.com/flowsint/flowsint/commit/deae56bfea9ec33b0e400a698a1c3d9b383e44c8))
+* **core:** support custom properties on relationships ([198c6f2](https://github.com/flowsint/flowsint/commit/198c6f2b98d44c8db044fca295b2c73838cedf7b))
+* **types:** detect Nano (XNO) wallet addresses as CryptoWallet ([5d19d66](https://github.com/flowsint/flowsint/commit/5d19d66505f89d4966bf35a84a8822be1f8783ec))
+
+
+### Bug Fixes
+
+* **api:** return 422 when no LLM API key is configured ([3720aef](https://github.com/flowsint/flowsint/commit/3720aef657c849830ab3b4cee369e2d86575b5a7))
+* **app:** add the remaining sketch view and avatar fixes ([922c7c6](https://github.com/flowsint/flowsint/commit/922c7c61b91fdac26bdb7eacee9dc4aa0025150b))
+* **app:** bump lodash and lodash-es to 4.18.1 in the Docker build lockfile ([b700942](https://github.com/flowsint/flowsint/commit/b7009427e9c8273a4ca50a932219d9f1df2864dc))
+* **app:** draw node badges like the graph does ([fda55f6](https://github.com/flowsint/flowsint/commit/fda55f6617a4436c9c978204f123b657d57c4643))
+* **app:** keep edges selectable with shift and tell a drag from a click ([45da9ac](https://github.com/flowsint/flowsint/commit/45da9acac105dc7130ee323dd135712d3d8143db))
+* **app:** open relations by default and share the enrich button ([107dfc5](https://github.com/flowsint/flowsint/commit/107dfc5e3f8377b2d33f7f3764aad3fdcd44aca5))
+* **app:** read every shortcut hint from the central registry ([fd1981e](https://github.com/flowsint/flowsint/commit/fd1981e43134c5ac764815388e6aac5cdf82e254))
+* **app:** reorder the node details sections ([f841593](https://github.com/flowsint/flowsint/commit/f8415938df82f954d60a77e997d927301f91c395))
+* **app:** resolve shared dialog and button imports in the graph legend ([c1ad323](https://github.com/flowsint/flowsint/commit/c1ad3239c25aff428c0d09a3a76cd2be020debd7))
+* **app:** serialize merge labels and types and explain known failures ([1149525](https://github.com/flowsint/flowsint/commit/11495251157ae3951465cac26d10f5f772095c14))
+* **app:** show a crosshair cursor in selection mode ([9b97f9e](https://github.com/flowsint/flowsint/commit/9b97f9e84412f737e2e3462df15468201c3c6496))
+* **app:** track merge priority by node ID and reset it on close ([2651cb0](https://github.com/flowsint/flowsint/commit/2651cb00165c972f1673aac2e4aab52d8070cce3))
+* **app:** use the background token in the terminal ([7e19b11](https://github.com/flowsint/flowsint/commit/7e19b1183aa139e96e42235ede84c13ba8d8fd69))
+* **core:** keep the relationship label in node neighbors ([dfbf344](https://github.com/flowsint/flowsint/commit/dfbf344f70117ca5d7e9ef551ecf6430aacc5ca3))
+* **core:** make node merge work and keep properties and relationship types ([42ff08a](https://github.com/flowsint/flowsint/commit/42ff08abad8bdf3806f180ab8edd5c52d6e3f7bf))
+* **deps:** bump lodash and lodash-es to 4.18.1 in the root lockfile ([a8cf218](https://github.com/flowsint/flowsint/commit/a8cf21887faf497563c9f69f327534893d96a99d))
+* **deps:** raise maplibre-gl to 5.24.1 ([bc5ca75](https://github.com/flowsint/flowsint/commit/bc5ca753f39ec2d4ec1735da9e3be07da4ebdcde))
+* fail domain_to_dns scans when dnsx cannot run ([87f8ba0](https://github.com/flowsint/flowsint/commit/87f8ba0d8c4b0c54132495a6d09a634f31eea953))
+* fail domain_to_tls and domain_to_subdomains scans when no tool could run ([e6f0b27](https://github.com/flowsint/flowsint/commit/e6f0b271f39088947913d8d8d7aad0f2b3569472))
+* **graph:** label the neighbors preview and stop highlighting the active node's neighbors ([3224e78](https://github.com/flowsint/flowsint/commit/3224e788a697e2b6e4ffd9abf695327a06c7a28a))
+* **graph:** refresh the hit area after zoom, pan and drag ([6bdcf5e](https://github.com/flowsint/flowsint/commit/6bdcf5e6653b576fcebc0dadd67cffafe161fd2c))
+* **graph:** remove a sketch's graph from Neo4j when it is deleted ([23fb964](https://github.com/flowsint/flowsint/commit/23fb964fcbab8382dd3d9fa02e49d54bcca4efc9)), closes [#230](https://github.com/flowsint/flowsint/issues/230)
+* **make:** check Docker Compose before environment setup ([ceba694](https://github.com/flowsint/flowsint/commit/ceba69462c488c197f2d410d45262ce6fd9f5f7c))
+* mark scans failed when enrichers fail ([07afb47](https://github.com/flowsint/flowsint/commit/07afb4785892d8963c105d2cb32ec5f8b859a310))
+* match graph node hitboxes to rendered shapes and zoom ([9b22c58](https://github.com/flowsint/flowsint/commit/9b22c588be89c788b598078c59fa730d8bc7ba57))
+* **types:** keep Username.detect off wallet addresses ([365d094](https://github.com/flowsint/flowsint/commit/365d094baeabe66f682641bc30e2fc7a1b48fae6))
+
+
+### Documentation
+
+* isolate NumPy startup failures on older virtual CPUs ([672d5d2](https://github.com/flowsint/flowsint/commit/672d5d2fbff8d5b7853fbf5d4d637cd9b3710261))
+* isolate the NumPy startup check from Compose services and mounts ([6410c32](https://github.com/flowsint/flowsint/commit/6410c32691df6a7a0224e3d4db2fdc9ae80d8612))
+
+
+### Code Refactoring
+
+* **app:** use one icon per domain concept ([cf5a900](https://github.com/flowsint/flowsint/commit/cf5a90078977e3ba93d28c9b26ce34e0ba9829fb))
+* **types:** reduce built-in types to their core fields ([585a84e](https://github.com/flowsint/flowsint/commit/585a84ed69cb918cea8e9d97081e8194a4c8d3de))
+
 ### [1.2.14](https://github.com/flowsint/flowsint/compare/v1.2.13...v1.2.14) (2026-12-05)
 
 
