@@ -1,5 +1,7 @@
 import { type JSX, useCallback } from 'react'
 import { useNodesDisplaySettings, TYPE_TO_ICON } from '@/stores/node-display-settings'
+import { useGraphSettingsStore } from '@/stores/graph-settings-store'
+import type { NodeShape } from '@/types'
 import * as LucideIcons from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -9,29 +11,37 @@ export type UseIconOptions = {
   nodeColor?: string | null
   nodeIcon?: string | null
   nodeImage?: string | null
+  nodeShape?: NodeShape | null
 }
 
 interface IconProps {
   className?: string
   size?: number
   style?: React.CSSProperties
-  showBorder?: boolean
   color?: string
   type?: string
 }
 
 const DEFAULT_SIZE = 24
 const DEFAULT_COLOR = '#FFFFFF'
-const BORDER_RATIO = 8
-const CONTAINER_PADDING = 16
+const BORDER_RATIO = 16
 const BACKGROUND_PADDING = 8
 
+// same outlines as the canvas renderer (graph/node/node-renderer.ts)
+const SHAPE_STYLES: Record<NodeShape, React.CSSProperties> = {
+  circle: { borderRadius: '50%' },
+  square: {},
+  hexagon: { clipPath: 'polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)' },
+  triangle: { clipPath: 'polygon(50% 6.7%, 100% 93.3%, 0 93.3%)' }
+}
+
 export const useIcon = (type: IconType, options?: UseIconOptions) => {
-  const { nodeColor, nodeIcon, nodeImage } = options ?? {}
+  const { nodeColor, nodeIcon, nodeImage, nodeShape } = options ?? {}
 
   // Subscribe to store changes
   const colors = useNodesDisplaySettings((s) => s.colors)
   const customIcons = useNodesDisplaySettings((s) => s.customIcons)
+  const isOutlined = useGraphSettingsStore((s) => s.forceSettings.nodeOutlined?.value ?? false)
 
   // Priority: nodeIcon (if valid Lucide) -> customIcons[type] -> TYPE_TO_ICON[type] -> default
   const iconName =
@@ -41,157 +51,75 @@ export const useIcon = (type: IconType, options?: UseIconOptions) => {
     TYPE_TO_ICON.default
 
   return useCallback(
-    ({
-      className = '',
-      size = DEFAULT_SIZE,
-      style,
-      showBorder = false,
-      color
-    }: IconProps): JSX.Element => {
+    ({ className = '', size = DEFAULT_SIZE, style, color }: IconProps): JSX.Element => {
       // Priority for color: color prop -> nodeColor -> colors[type] -> default
       const resolvedColor =
         color || nodeColor || colors[type as keyof typeof colors] || DEFAULT_COLOR
 
+      const containerSize = size + BACKGROUND_PADDING
+      const shape = SHAPE_STYLES[nodeShape ?? 'circle']
+      const box: React.CSSProperties = {
+        width: containerSize,
+        height: containerSize,
+        minWidth: containerSize,
+        minHeight: containerSize,
+        ...shape
+      }
+
       // Priority: nodeImage first - images are returned directly (no background)
       if (nodeImage) {
-        const containerSize = size + BACKGROUND_PADDING
-        const imageSize = containerSize * 0.9
-
-        const imageElement = (
+        return (
           <img
             src={nodeImage}
-            width={imageSize}
-            height={imageSize}
-            className={`object-cover shrink-0 rounded-full ${className} p-0`}
-            style={{
-              minWidth: imageSize,
-              minHeight: imageSize,
-              maxWidth: imageSize,
-              maxHeight: imageSize
-            }}
+            className={cn('object-cover shrink-0', className)}
+            style={{ ...box, ...style }}
             alt={`${type} icon`}
           />
         )
-
-        if (showBorder) {
-          const borderedContainerSize = size + CONTAINER_PADDING
-          const borderedImageSize = borderedContainerSize * 0.9
-          const borderWidth = Math.max(1, size / BORDER_RATIO)
-
-          const borderedImageElement = (
-            <img
-              src={nodeImage}
-              width={borderedImageSize}
-              height={borderedImageSize}
-              className={`object-cover shrink-0 rounded-full ${className} p-0`}
-              style={{
-                minWidth: borderedImageSize,
-                minHeight: borderedImageSize,
-                maxWidth: borderedImageSize,
-                maxHeight: borderedImageSize
-              }}
-              alt={`${type} icon`}
-            />
-          )
-
-          return (
-            <div
-              className="flex bg-card items-center justify-center rounded-full overflow-hidden shrink-0"
-              style={{
-                border: `${borderWidth}px solid ${resolvedColor}`,
-                width: borderedContainerSize,
-                height: borderedContainerSize,
-                minWidth: borderedContainerSize,
-                minHeight: borderedContainerSize,
-                maxWidth: borderedContainerSize,
-                maxHeight: borderedContainerSize,
-                ...style
-              }}
-            >
-              {borderedImageElement}
-            </div>
-          )
-        }
-
-        return (
-          <div
-            className="rounded-full flex items-center justify-center overflow-hidden shrink-0"
-            style={{
-              width: containerSize,
-              height: containerSize,
-              minWidth: containerSize,
-              minHeight: containerSize,
-              maxWidth: containerSize,
-              maxHeight: containerSize,
-              ...style
-            }}
-          >
-            {imageElement}
-          </div>
-        )
       }
 
-      // Fallback to Lucide icon - icons need colored background
-      const actualIconSize = size * 0.7
       const LucideIcon = (LucideIcons as any)[iconName] as React.ComponentType<{
         size?: number
-        fontSize?: number
         className?: string
-        style?: React.CSSProperties
       }>
-
-      const iconElement = (
+      const icon = (
         <LucideIcon
-          size={actualIconSize}
-          fontSize={1}
-          className={cn('shrink-0', !showBorder && 'text-white', className)}
-          style={{
-            ...(showBorder ? undefined : style)
-          }}
+          size={size * 0.7}
+          className={cn('shrink-0', isOutlined ? 'text-foreground' : 'text-white', className)}
         />
       )
 
-      if (showBorder) {
-        const containerSize = size + CONTAINER_PADDING
-        const borderWidth = Math.max(1, size / BORDER_RATIO)
-
+      if (!isOutlined) {
         return (
           <div
-            className="flex bg-card items-center justify-center rounded-full overflow-hidden shrink-0"
-            style={{
-              border: `${borderWidth}px solid ${resolvedColor}`,
-              width: containerSize,
-              height: containerSize,
-              minWidth: containerSize,
-              minHeight: containerSize,
-              maxWidth: containerSize,
-              maxHeight: containerSize,
-              ...style
-            }}
+            className="flex shrink-0 items-center justify-center"
+            style={{ ...box, background: resolvedColor, ...style }}
           >
-            {iconElement}
+            {icon}
           </div>
         )
       }
 
-      const containerSize = size + BACKGROUND_PADDING
+      // two stacked shapes: a CSS border would be cut off by the clip path
+      const borderWidth = Math.max(1, size / BORDER_RATIO)
       return (
         <div
-          className="rounded-full flex items-center justify-center overflow-hidden shrink-0"
-          style={{
-            background: resolvedColor,
-            width: containerSize,
-            height: containerSize,
-            minWidth: containerSize,
-            minHeight: containerSize,
-            maxWidth: containerSize,
-            maxHeight: containerSize
-          }}
+          className="flex shrink-0 items-center justify-center"
+          style={{ ...box, background: resolvedColor, ...style }}
         >
-          {iconElement}
+          <div
+            className="flex items-center justify-center bg-card"
+            style={{
+              ...shape,
+              width: containerSize - borderWidth * 2,
+              height: containerSize - borderWidth * 2
+            }}
+          >
+            {icon}
+          </div>
         </div>
       )
     },
-    [type, nodeImage, nodeColor, colors, iconName]
+    [type, nodeImage, nodeColor, nodeShape, colors, iconName, isOutlined]
   )
 }

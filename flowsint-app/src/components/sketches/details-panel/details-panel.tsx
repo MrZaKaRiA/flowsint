@@ -18,7 +18,6 @@ import { useParams } from '@tanstack/react-router'
 import { usePermissions } from '@/hooks/use-can'
 import { useGraphStore } from '@/stores/graph-store'
 import { useIcon } from '@/hooks/use-icon'
-import { useNodesDisplaySettings } from '@/stores/node-display-settings'
 import { useActionItems } from '@/hooks/use-action-items'
 import { Switch } from '@/components/ui/switch'
 import type { GraphNode, NodeProperties, NodeMetadata, NodeShape } from '@/types'
@@ -247,13 +246,11 @@ const DetailsPanel = memo(() => {
   const relations = edges.filter((e) => e.source === node?.id || e.target === node?.id)
   const neighborCount = new Set(relations.map((e) => (e.source === node?.id ? e.target : e.source)))
     .size
-  const typeColor = useNodesDisplaySettings(
-    (s) => s.colors[node?.nodeType as keyof typeof s.colors]
-  )
   const IconComponent = useIcon(node?.nodeType as string, {
     nodeColor: node?.nodeColor,
     nodeIcon: node?.nodeIcon,
-    nodeImage: node?.nodeImage
+    nodeImage: node?.nodeImage,
+    nodeShape: node?.nodeShape
   })
 
   // Sync form when selected node changes — adjusted during render rather
@@ -487,13 +484,9 @@ const DetailsPanel = memo(() => {
           onClick={() => setOpenIconPicker(true)}
           disabled={!canEdit}
           aria-label="Change icon"
-          className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground/10 bg-foreground/[0.035] transition-opacity enabled:hover:opacity-80 [&>div]:bg-transparent! [&_svg]:text-foreground"
+          className="flex size-11 shrink-0 items-center justify-center transition-opacity enabled:hover:opacity-80"
         >
-          {IconComponent({ size: 32 })}
-          <span
-            className="absolute -top-0.5 -left-0.5 size-3 rounded-full ring-2 ring-card"
-            style={{ backgroundColor: node.nodeColor || typeColor }}
-          />
+          {IconComponent({ size: 36 })}
         </button>
         <div className="min-w-0 flex-1">
           {canEdit ? (
