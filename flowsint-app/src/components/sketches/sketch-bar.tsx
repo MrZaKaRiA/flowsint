@@ -34,6 +34,8 @@ import { PanelLeftIcon } from '../icons/panel-left'
 import NewSketch from './new-sketch'
 import { SaveStatusIndicator } from './save-status-indicator'
 import { FLOAT_CLASS } from './float'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ShortcutBadge } from '@/components/ui/shortcut-badge'
 
 const VIEWS = [
   { value: 'graph', icon: NetworkIcon, label: 'Graph' },
@@ -87,17 +89,24 @@ export const SketchBar = memo(() => {
             </Link>
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7 aria-pressed:bg-foreground/10"
-          onClick={togglePanel}
-          aria-pressed={isOpenPanel}
-          title="Toggle entities (⌘B)"
-        >
-          <PanelLeftIcon className="size-5" />
-          <span className="sr-only">Toggle entities</span>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7 aria-pressed:bg-foreground/10"
+              onClick={togglePanel}
+              aria-pressed={isOpenPanel}
+            >
+              <PanelLeftIcon className="size-5" />
+              <span className="sr-only">Toggle entities</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            Toggle entities
+            <ShortcutBadge id="togglePanel" />
+          </TooltipContent>
+        </Tooltip>
         <div className="text-[13px] [&_button]:font-semibold [&_button>svg]:hidden">
           <SketchSelector />
         </div>

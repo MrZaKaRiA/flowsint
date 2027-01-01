@@ -198,10 +198,7 @@ export default function NewInvestigation({ children, noDropDown = false }: NewIn
       <DropdownMenu>
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setOpen(true)}>
-            New investigation
-            <span className="ml-auto text-xs text-muted-foreground">⌘ E</span>
-          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setOpen(true)}>New investigation</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={open} onOpenChange={setOpen}>

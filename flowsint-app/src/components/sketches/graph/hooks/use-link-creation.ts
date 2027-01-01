@@ -3,7 +3,7 @@ import { useGraphStore } from '@/stores/graph-store'
 import { sketchService } from '@/api/sketch-service'
 import { toast } from 'sonner'
 import { type GraphNode, type GraphEdge } from '@/types'
-import { useKeyboard } from '@/hooks/use-keyboard'
+import { useHoldShortcut } from '@/hooks/use-shortcut'
 
 type LinkCreationMode = 'idle' | 'linking'
 
@@ -29,16 +29,12 @@ export const useLinkCreation = (sketchId?: string) => {
   const addEdge = useGraphStore((s) => s.addEdge)
   const removeEdges = useGraphStore((s) => s.removeEdges)
 
-  useKeyboard(
-    'Alt',
-    useCallback(() => setShiftHeld(true), []),
-    useCallback(() => {
-      setShiftHeld(false)
-      if (stateRef.current.mode === 'linking') {
-        setState(INITIAL_STATE)
-      }
-    }, [])
-  )
+  useHoldShortcut('linkNodes', (held) => {
+    setShiftHeld(held)
+    if (!held && stateRef.current.mode === 'linking') {
+      setState(INITIAL_STATE)
+    }
+  })
 
   const cancel = useCallback(() => {
     setState(INITIAL_STATE)

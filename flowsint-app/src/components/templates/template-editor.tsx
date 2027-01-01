@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useCallback, useMemo, useLayoutEffect, useRef } from 'react'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
@@ -294,16 +295,7 @@ export function TemplateEditor({ templateId, initialContent, importedYaml }: Tem
     return url
   }, [validationResult.data, testInput, paramKeys, templateParams, testParams])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-        e.preventDefault()
-        handleSave()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleSave])
+  useShortcut('save', handleSave)
 
   const totalErrors =
     validationResult.errors.length + editorErrors.filter((e) => e.severity >= 8).length

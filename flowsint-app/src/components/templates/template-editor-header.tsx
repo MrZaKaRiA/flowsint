@@ -8,7 +8,6 @@ import {
   Loader2,
   CheckCircle2,
   XCircle,
-  Keyboard,
   Save
 } from 'lucide-react'
 import type { editor } from 'monaco-editor'
@@ -17,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ShortcutBadge } from '@/components/ui/shortcut-badge'
 
 interface TemplateEditorHeaderProps {
   isEditMode: boolean
@@ -201,9 +201,8 @@ export function TemplateEditorHeader({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <span className="flex items-center gap-1.5">
-              <Keyboard className="h-3 w-3" /> ⌘S
-            </span>
+            Save
+            <ShortcutBadge id="save" />
           </TooltipContent>
         </Tooltip>
 

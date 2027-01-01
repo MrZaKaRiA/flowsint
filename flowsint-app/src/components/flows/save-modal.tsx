@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 
 interface SaveModalProps {
   open: boolean
@@ -46,14 +46,6 @@ export function SaveModal({
     }
   }
 
-  useKeyboardShortcut({
-    key: 's',
-    ctrlOrCmd: true,
-    callback: () => {
-      handleSave()
-    }
-  })
-
   const handleSave = () => {
     if (!name.trim()) {
       setNameError('Flow name is required')
@@ -61,6 +53,10 @@ export function SaveModal({
     }
     onSave(name, description)
   }
+
+  useShortcut('save', () => {
+    handleSave()
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -7,7 +7,7 @@ import { ResizablePanel, ResizablePanelGroup } from '../ui/resizable'
 import { PersistentLogPanel } from './persistent-log-panel'
 import { StatusBar } from './status-bar'
 import { useLayoutStore } from '@/stores/layout-store'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { useParams } from '@tanstack/react-router'
 import { InspectorDrawer } from '../sketches/details-panel/inspector-drawer'
 
@@ -25,21 +25,9 @@ export default function RootLayout({ children }: LayoutProps) {
   const hasOwnHeader = type === 'graph' || (!!investigationId && !id)
 
   // Set up keyboard shortcut for chat panel
-  useKeyboardShortcut({
-    key: 'l',
-    ctrlOrCmd: true,
-    callback: toggleAnalysis
-  })
-  useKeyboardShortcut({
-    key: 'b',
-    ctrlOrCmd: true,
-    callback: togglePanel
-  })
-  useKeyboardShortcut({
-    key: 'd',
-    ctrlOrCmd: true,
-    callback: toggleConsole
-  })
+  useShortcut('toggleAnalysis', toggleAnalysis)
+  useShortcut('togglePanel', togglePanel)
+  useShortcut('toggleConsole', toggleConsole)
 
   // Memoize the entire layout content to prevent unnecessary re-renders
   const layoutContent = useMemo(

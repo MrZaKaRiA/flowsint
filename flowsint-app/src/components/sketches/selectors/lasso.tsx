@@ -2,6 +2,7 @@ import { memo, useRef, type PointerEvent } from 'react'
 import { useGraphStore } from '@/stores/graph-store'
 import { GraphNode } from '@/types'
 import { GRAPH_COLORS } from '../graph-viewer'
+import { edgeAt, isClick, mergeById, nodeAt } from './selection'
 
 type NodePoints = ([number, number] | [number, number, number])[]
 type NodePointObject = Record<string, NodePoints>
@@ -49,17 +50,27 @@ export function Lasso({
   const setSelectedNodes = useGraphStore((s) => s.setSelectedNodes)
   const selectedNodes = useGraphStore((s) => s.selectedNodes)
   const setCurrentNodeId = useGraphStore((s) => s.setCurrentNodeId)
+  const toggleNodeSelection = useGraphStore((s) => s.toggleNodeSelection)
+  const toggleEdgeSelection = useGraphStore((s) => s.toggleEdgeSelection)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
   const pointRef = useRef<[number, number][]>([])
   const nodePointsRef = useRef<NodePointObject>({})
   const lastSelectedIds = useRef<Set<string>>(new Set())
+  // with shift held, a drag adds to what was already selected
+  const keptRef = useRef<GraphNode[]>([])
+  const downRef = useRef<[number, number]>([0, 0])
+  const draggedRef = useRef(false)
 
   function handlePointerDown(e: PointerEvent) {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || e.button !== 0) return
 
+    draggedRef.current = false
     canvas.setPointerCapture(e.pointerId)
+    keptRef.current = e.shiftKey ? selectedNodes : []
+    downRef.current = getRelativeCoordinates(e, canvas)
+    lastSelectedIds.current = new Set(keptRef.current.map((n) => n.id))
     pointRef.current = [getRelativeCoordinates(e, canvas)]
 
     nodePointsRef.current = {}
@@ -91,6 +102,10 @@ export function Lasso({
     const ctx = ctxRef.current
     if (!canvas || !ctx) return
 
+    // a shaky click must not select anything, and a loop closed on itself is still a drag
+    draggedRef.current ||= !isClick(downRef.current, getRelativeCoordinates(e, canvas))
+    if (!draggedRef.current) return
+
     pointRef.current.push(getRelativeCoordinates(e, canvas))
 
     const path = new Path2D(getSvgPathFromStroke(pointRef.current))
@@ -112,7 +127,8 @@ export function Lasso({
         localSelectedNodes.push(node)
       }
     }
-    const newIds = new Set(localSelectedNodes.map((n) => n.id))
+    const nextSelection = mergeById(keptRef.current, localSelectedNodes)
+    const newIds = new Set(nextSelection.map((n) => n.id))
     const oldIds = lastSelectedIds.current
 
     let changed = newIds.size !== oldIds.size
@@ -127,14 +143,26 @@ export function Lasso({
 
     if (changed) {
       lastSelectedIds.current = newIds
-      setSelectedNodes(localSelectedNodes)
+      setSelectedNodes(nextSelection)
     }
   }
 
   function handlePointerUp(e: PointerEvent) {
+    if (e.button !== 0) return
     canvasRef.current?.releasePointerCapture(e.pointerId)
     pointRef.current = []
-    if (selectedNodes.length === 1) setCurrentNodeId(selectedNodes[0].id)
+    const end = getRelativeCoordinates(e, canvasRef.current)
+    if (e.shiftKey && !draggedRef.current) {
+      const node = nodeAt(end, nodes, graph2ScreenCoords)
+      if (node) toggleNodeSelection(node, true)
+      else {
+        const edges = useGraphStore.getState().filteredEdges
+        const edge = edgeAt(end, edges, nodes, graph2ScreenCoords)
+        if (edge) toggleEdgeSelection(edge, true)
+      }
+    } else if (selectedNodes.length === 1) {
+      setCurrentNodeId(selectedNodes[0].id)
+    }
     ctxRef.current?.clearRect(0, 0, width, height)
   }
 
