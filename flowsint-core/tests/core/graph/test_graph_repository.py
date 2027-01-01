@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from flowsint_core.core.graph import Neo4jGraphRepository
+from flowsint_core.core.graph import GraphService, Neo4jGraphRepository
 
 
 def repo_without_connection() -> Neo4jGraphRepository:
@@ -753,6 +753,28 @@ class TestGetNeighbors:
 
         assert len(result["nodes"]) == 2
         assert len(result["edges"]) == 1
+
+    def test_get_neighbors_edges_keep_their_label(self):
+        mock_connection = MagicMock()
+        mock_connection.query.return_value = [
+            {
+                "center_id": "node-1",
+                "center_data": {"nodeType": "phrase", "nodeProperties.text": "center"},
+                "rel_id": "rel-1",
+                "rel_label": "CONNECTS",
+                "other_id": "node-2",
+                "other_data": {"nodeType": "phrase", "nodeProperties.text": "neighbor"},
+                "direction": "outgoing",
+            }
+        ]
+        service = GraphService(
+            sketch_id="sketch-1",
+            repository=Neo4jGraphRepository(neo4j_connection=mock_connection),
+        )
+
+        result = service.get_neighbors("node-1")
+
+        assert result.edges[0].label == "CONNECTS"
 
     def test_get_neighbors_no_relationships(self):
         mock_connection = MagicMock()

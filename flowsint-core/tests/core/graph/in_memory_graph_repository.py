@@ -313,7 +313,7 @@ class InMemoryGraphRepository:
                         "id": eid,
                         "source": source,
                         "target": target,
-                        "label": edge.get("type"),
+                        "type": edge.get("type"),
                     }
             elif target == node_id:
                 # Incoming edge
@@ -325,7 +325,7 @@ class InMemoryGraphRepository:
                         "id": eid,
                         "source": source,
                         "target": target,
-                        "label": edge.get("type"),
+                        "type": edge.get("type"),
                     }
 
         return {"nodes": list(nodes.values()), "edges": list(edges.values())}
