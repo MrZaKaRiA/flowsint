@@ -11,7 +11,7 @@ COMPOSE_PROD   := docker compose -f docker-compose.prod.yml
 	migrate-dev migrate-prod \
 	alembic-upgrade alembic-downgrade alembic-revision \
 	api frontend celery \
-	test install clean check-env open-browser-dev open-browser-prod \
+	test install clean check-env check-compose open-browser-dev open-browser-prod \
 	logs-dev logs-prod status \
 	regenerate-router \
 	lint lint-fix typecheck
@@ -41,7 +41,13 @@ check-env:
 		fi; \
 	done
 
-dev:
+check-compose:
+	@docker compose version >/dev/null 2>&1 || { \
+		echo "Docker Compose is unavailable. Install Docker with the Compose plugin and verify with 'docker compose version'." >&2; \
+		exit 1; \
+	}
+
+dev: check-compose
 	@echo "Starting DEV environment..."
 	$(MAKE) check-env
 	$(MAKE) build-dev
@@ -49,7 +55,7 @@ dev:
 	$(MAKE) open-browser-dev
 	$(COMPOSE_DEV) logs -f
 
-build-dev:
+build-dev: check-compose
 	@echo "Building DEV images..."
 	$(COMPOSE_DEV) build
 
@@ -74,7 +80,7 @@ open-browser-dev:
 	 xdg-open http://localhost:5173 2>/dev/null || \
 	 echo "Frontend ready at http://localhost:5173"
 
-prod:
+prod: check-compose
 	@echo "Starting PROD environment (pre-built images)..."
 	$(MAKE) check-env
 	$(COMPOSE_PROD) pull
