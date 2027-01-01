@@ -5,6 +5,13 @@ All notable changes to Flowsint will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### [1.3.1](https://github.com/flowsint/flowsint/compare/v1.3.0...v1.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **import:** accept files larger than 1 MB ([8e31a78](https://github.com/flowsint/flowsint/commit/8e31a78fcfbdaab6ee371c46dd67bf3b328674f9))
+
 ## [1.3.0](https://github.com/flowsint/flowsint/compare/v1.2.15...v1.3.0) (2027-01-01)
 
 
