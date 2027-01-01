@@ -257,51 +257,20 @@ const GraphViewer: React.FC<GraphViewerProps> = ({
     clearHighlights
   } = useHighlightState()
 
-  // Current node persistent highlights (neighbors + connected edges)
-  const currentNodeHighlights = useMemo(() => {
-    const nodeSet = new Set<string>()
-    const linkSet = new Set<string>()
-    if (!currentNodeId) return { nodes: nodeSet, links: linkSet }
-
-    nodeSet.add(currentNodeId)
-    edges.forEach((edge) => {
-      // GraphEdge.source/target are typed as plain id strings, but at
-      // runtime this array can be the same reference react-force-graph
-      // mutates source/target into node objects on (same duality as
-      // GraphNode.links — see types/graph.ts).
-      const sourceId =
-        typeof edge.source === 'object' ? (edge.source as { id: string }).id : edge.source
-      const targetId =
-        typeof edge.target === 'object' ? (edge.target as { id: string }).id : edge.target
-      if (sourceId === currentNodeId) {
-        nodeSet.add(targetId)
-        linkSet.add(`${sourceId}-${targetId}`)
-      } else if (targetId === currentNodeId) {
-        nodeSet.add(sourceId)
-        linkSet.add(`${sourceId}-${targetId}`)
-      }
-    })
-    return { nodes: nodeSet, links: linkSet }
-  }, [currentNodeId, edges])
-
   // Path highlights from pathfinder
   const { highlightNodes: pathHighlightNodes, highlightLinks: pathHighlightLinks } =
     useComputedHighlights(highlightedNodeIds, edges)
 
-  // Merge: hover is prioritary over persistent highlights
+  // hover is prioritary over the pathfinder highlights
   const highlightNodes = useMemo(() => {
     if (hoverHighlightNodes.size > 0) return hoverHighlightNodes
-    const merged = new Set<string>(currentNodeHighlights.nodes)
-    pathHighlightNodes.forEach((id) => merged.add(id))
-    return merged
-  }, [hoverHighlightNodes, currentNodeHighlights.nodes, pathHighlightNodes])
+    return pathHighlightNodes
+  }, [hoverHighlightNodes, pathHighlightNodes])
 
   const highlightLinks = useMemo(() => {
     if (hoverHighlightLinks.size > 0) return hoverHighlightLinks
-    const merged = new Set<string>(currentNodeHighlights.links)
-    pathHighlightLinks.forEach((id) => merged.add(id))
-    return merged
-  }, [hoverHighlightLinks, currentNodeHighlights.links, pathHighlightLinks])
+    return pathHighlightLinks
+  }, [hoverHighlightLinks, pathHighlightLinks])
 
   const { tooltip, showTooltip, hideTooltip } = useTooltip(graphRef)
 
@@ -509,10 +478,19 @@ const GraphViewer: React.FC<GraphViewerProps> = ({
         highlightLinks,
         currentEdge,
         autoColorLinksByNodeType,
+        // the neighbors preview is small and has no selection to reveal them
+        showAllLabels: instanceId === 'neighbors',
         rc
       })
     },
-    [forceSettings, highlightLinks, currentEdge, autoColorLinksByNodeType, getOrCreateRC]
+    [
+      forceSettings,
+      highlightLinks,
+      currentEdge,
+      autoColorLinksByNodeType,
+      instanceId,
+      getOrCreateRC
+    ]
   )
 
   if (!nodes.length) {
