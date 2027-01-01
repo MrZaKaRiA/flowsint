@@ -2,6 +2,10 @@ import { useLoaderData } from '@tanstack/react-router'
 import { useEffect, memo, useState, lazy, Suspense } from 'react'
 import { useGraphStore } from '@/stores/graph-store'
 import { Toolbar } from './toolbar'
+import { SketchBar } from './sketch-bar'
+import { EntitiesPanel } from './entities-panel'
+import { SelectionBar } from './selection-bar'
+import { useLayoutStore } from '@/stores/layout-store'
 import { cn } from '@/lib/utils'
 import { ArrowDownToLineIcon } from 'lucide-react'
 import { CreateRelationDialog } from './create-relation'
@@ -47,6 +51,7 @@ const GraphPanel = ({ graphData, isLoading }: GraphPanelProps) => {
   const { canCreate } = usePermissions()
   const handleOpenFormModal = useGraphStore((s) => s.handleOpenFormModal)
   const view = useGraphControls((s) => s.view)
+  const isOpenPanel = useLayoutStore((s) => s.isOpenPanel)
   const updateGraphData = useGraphStore((s) => s.updateGraphData)
   const setFilters = useGraphStore((s) => s.setFilters)
   const { actionItems, isLoading: isLoadingActionItems } = useActionItems()
@@ -127,9 +132,12 @@ const GraphPanel = ({ graphData, isLoading }: GraphPanelProps) => {
       onDragEnter={canCreate ? handleDragEnter : undefined}
       onDragLeave={canCreate ? handleDragLeave : undefined}
       onDrop={canCreate ? handleDrop : undefined}
-      className="h-full w-full flex flex-col relative outline-2 outline-transparent bg-background"
+      className="h-full w-full flex flex-col relative outline-2 outline-transparent bg-canvas"
     >
+      <SketchBar />
       <Toolbar isLoading={isLoading} />
+      <EntitiesPanel />
+      <SelectionBar />
       <Suspense
         fallback={
           <div className="h-full w-full flex items-center justify-center">
@@ -139,7 +147,13 @@ const GraphPanel = ({ graphData, isLoading }: GraphPanelProps) => {
           </div>
         }
       >
-        <div className="flex-1 min-h-0">
+        <div
+          className={cn(
+            'flex-1 min-h-0',
+            (view === 'table' || view === 'relationships') && 'pt-12.5',
+            (view === 'table' || view === 'relationships') && isOpenPanel && 'pl-94'
+          )}
+        >
           {view === 'graph' && <GraphMain />}
           {view === 'table' && <NodesTable />}
           {view === 'map' && <MapPanel />}

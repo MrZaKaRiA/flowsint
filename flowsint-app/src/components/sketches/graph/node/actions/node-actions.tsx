@@ -1,6 +1,7 @@
+import { ICONS } from '@/lib/icons'
 import React, { memo, useCallback, useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Trash2, Sparkles, Plus, MoreHorizontal, Flag } from 'lucide-react'
+import { Trash2, Plus, MoreHorizontal, Flag } from 'lucide-react'
 import { useGraphStore } from '@/stores/graph-store'
 import { useParams } from '@tanstack/react-router'
 import { useConfirm } from '@/components/use-confirm-dialog'
@@ -123,7 +124,7 @@ const NodeActions = memo(
           </DropdownMenuItem>
           {Boolean(settings?.general?.showFlow?.value) && (
             <DropdownMenuItem onClick={handleAskAI}>
-              <Sparkles className="h-3.5 w-3.5 mr-2" />
+              <ICONS.assistant className="h-3.5 w-3.5 mr-2" />
               Ask AI
             </DropdownMenuItem>
           )}

@@ -206,7 +206,7 @@ export default function AddItemDialog() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.2 }}
-          className="grid grid-cols-3 cq-sm:grid-cols-4 cq-md:grid-cols-5 cq-lg:grid-cols-6 cq-xl:grid-cols-6 gap-3 p-1 pb-2"
+          className="grid grid-cols-3 gap-3 p-1 pb-2"
         >
           {items.map((item) => (
             <ActionCard
@@ -252,7 +252,7 @@ export default function AddItemDialog() {
           </DialogDescription>
 
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               autoFocus
               value={search}
@@ -264,7 +264,7 @@ export default function AddItemDialog() {
 
           <div className="overflow-y-auto overflow-x-hidden pr-1 -mr-1 flex-grow @container">
             {isLoading ? (
-              <div className="grid grid-cols-3 cq-sm:grid-cols-4 cq-md:grid-cols-5 cq-lg:grid-cols-6 cq-xl:grid-cols-6 gap-3 p-1 pb-2">
+              <div className="grid grid-cols-3 gap-3 p-1 pb-2">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <Card key={index} className="h-full">
                     <CardContent className="p-2 relative flex flex-col items-center text-center h-full">

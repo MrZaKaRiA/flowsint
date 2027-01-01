@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { GRAPH_COLORS } from '../utils/constants'
 import { GraphNode, type GraphViewerRef } from '@/types'
 
 interface MinimapCanvasProps {
@@ -135,8 +136,8 @@ const MinimapCanvas = ({
         const rectX = Math.min(vx1, vx2)
         const rectY = Math.min(vy1, vy2)
 
-        ctx.strokeStyle = 'rgba(255, 115, 0, 0.8)'
-        ctx.fillStyle = 'rgba(255, 115, 0, 0.1)'
+        ctx.strokeStyle = GRAPH_COLORS.LASSO_STROKE
+        ctx.fillStyle = GRAPH_COLORS.LASSO_FILL
         ctx.lineWidth = 1.4
         ctx.beginPath()
         ctx.roundRect(rectX, rectY, rectWidth, rectHeight, 2)

@@ -11,21 +11,14 @@ import {
 import { memo, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { FieldType, FormField, findActionItemByKey } from '@/lib/action-items'
-import { CopyButton } from '@/components/copy'
-import {
-  Rocket,
-  Link2,
-  MousePointer,
-  ArrowDownLeft,
-  ChevronDown,
-  ChevronRight as ChevronRightIcon
-} from 'lucide-react'
+import { Link2, MousePointer, ArrowDownLeft, X } from 'lucide-react'
 import LaunchFlow from '../launch-enricher'
 import NodeActions from '../graph/node/actions/node-actions'
 import { useParams } from '@tanstack/react-router'
 import { usePermissions } from '@/hooks/use-can'
 import { useGraphStore } from '@/stores/graph-store'
 import { useIcon } from '@/hooks/use-icon'
+import { useNodesDisplaySettings } from '@/stores/node-display-settings'
 import { useActionItems } from '@/hooks/use-action-items'
 import { Switch } from '@/components/ui/switch'
 import type { GraphNode, NodeProperties, NodeMetadata, NodeShape } from '@/types'
@@ -38,10 +31,11 @@ import Relationships from './relationships'
 import NeighborsGraph from './neighbors'
 import { Circle, Square, Triangle, Hexagon } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { propertyKeyError, removalPatch } from '@/lib/node-properties'
+import { AddProperty, CollapsibleSection, PropertyInput, PropertyRow } from './property-rows'
 import { Slider } from '@/components/ui/slider'
 import { Button } from '@/components/ui/button'
 import { TagsInput } from '@/components/ui/tags-input'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { MinimalTiptapEditor } from '@/components/analyses/editor/minimal-tiptap'
 import type { Content } from '@tiptap/react'
 
@@ -170,7 +164,7 @@ function TitleInput({ value, onChange }: { value: string; onChange: (val: string
   if (!editing) {
     return (
       <button onClick={() => setEditing(true)} className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-2xl font-bold">
+        <span className="block text-lg leading-tight font-semibold [overflow-wrap:anywhere]">
           {value || <span className="text-muted-foreground/40">Untitled</span>}
         </span>
       </button>
@@ -181,7 +175,7 @@ function TitleInput({ value, onChange }: { value: string; onChange: (val: string
     <input
       ref={inputRef}
       type="text"
-      className="w-full bg-transparent text-2xl font-bold outline-none placeholder:text-muted-foreground/40"
+      className="min-w-0 w-full bg-transparent text-[17px] leading-tight font-semibold outline-none placeholder:text-muted-foreground/40"
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
@@ -193,91 +187,6 @@ function TitleInput({ value, onChange }: { value: string; onChange: (val: string
         }
       }}
       placeholder="Untitled"
-    />
-  )
-}
-
-function CollapsibleSection({
-  label,
-  defaultOpen = true,
-  noBorderTop = false,
-  children
-}: {
-  label: string
-  defaultOpen?: boolean
-  noBorderTop?: boolean
-  children: React.ReactNode
-}) {
-  const [open, setOpen] = useState(defaultOpen)
-
-  return (
-    <div className={cn(!noBorderTop && 'border-t')}>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 px-6 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
-      >
-        {open ? <ChevronDown className="size-3.5" /> : <ChevronRightIcon className="size-3.5" />}
-        {label}
-      </button>
-      {open && children}
-    </div>
-  )
-}
-
-function PropertyRow({
-  label,
-  copyValue,
-  children
-}: {
-  label: string
-  copyValue?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="grid grid-cols-[40%_1fr] items-center gap-2 px-6 py-1.5 group hover:bg-muted/50 transition-colors">
-      <span className="text-sm text-muted-foreground truncate">{label.replace(/_/g, ' ')}</span>
-      <div className="min-w-0 text-sm flex items-center gap-1.5">
-        <div className="min-w-0 flex-1">{children}</div>
-        {copyValue && (
-          <CopyButton
-            content={copyValue}
-            className="size-3 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity"
-          />
-        )}
-      </div>
-    </div>
-  )
-}
-
-function PropertyInput({
-  value,
-  placeholder,
-  onBlur
-}: {
-  value: string
-  placeholder?: string
-  onBlur: (val: string) => void
-}) {
-  const [draft, setDraft] = useState(value)
-
-  // Adjusted during render rather than in an effect.
-  const [prevValue, setPrevValue] = useState(value)
-  if (value !== prevValue) {
-    setPrevValue(value)
-    setDraft(value)
-  }
-
-  return (
-    <input
-      type="text"
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => onBlur(draft)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') onBlur(draft)
-      }}
-      className="w-full bg-transparent outline-none placeholder:text-muted-foreground/30 focus:bg-muted/20 px-1 rounded transition-colors"
-      placeholder={placeholder ?? 'Empty'}
     />
   )
 }
@@ -333,6 +242,14 @@ const DetailsPanel = memo(() => {
     nodeSizeRef.current = nodeSize
   })
 
+  const setCurrentNodeId = useGraphStore((s) => s.setCurrentNodeId)
+  const edges = useGraphStore((s) => s.edges)
+  const relations = edges.filter((e) => e.source === node?.id || e.target === node?.id)
+  const neighborCount = new Set(relations.map((e) => (e.source === node?.id ? e.target : e.source)))
+    .size
+  const typeColor = useNodesDisplaySettings(
+    (s) => s.colors[node?.nodeType as keyof typeof s.colors]
+  )
   const IconComponent = useIcon(node?.nodeType as string, {
     nodeColor: node?.nodeColor,
     nodeIcon: node?.nodeIcon,
@@ -359,10 +276,19 @@ const DetailsPanel = memo(() => {
     }: {
       sketchId: string
       body: { nodeId: string; updates: Partial<GraphNode> }
+      removed: string[]
     }) => sketchService.updateNode(sketchId, JSON.stringify(body)),
     onSuccess: (result, variables) => {
       if (result.status === 'node updated' && node) {
-        updateNode(node.id, variables.body.updates)
+        const { nodeProperties } = variables.body.updates
+        updateNode(node.id, {
+          ...variables.body.updates,
+          ...(nodeProperties && {
+            nodeProperties: Object.fromEntries(
+              Object.entries(nodeProperties).filter(([key]) => !variables.removed.includes(key))
+            ) as NodeProperties
+          })
+        })
         if (sketchId) {
           queryClient.invalidateQueries({ queryKey: queryKeys.sketches.detail(sketchId) })
           queryClient.invalidateQueries({ queryKey: queryKeys.sketches.graph(sketchId, sketchId) })
@@ -375,15 +301,17 @@ const DetailsPanel = memo(() => {
   })
 
   const saveState = useCallback(
-    (fd: FormData, ns: number) => {
+    (fd: FormData, ns: number, removed: Record<string, unknown> = {}) => {
       if (!node || !sketchId) return
       const { notes, ...rest } = fd
       updateNodeMutation.mutate({
         sketchId,
+        removed: Object.keys(removed),
         body: {
           nodeId: node.id,
           updates: {
             ...rest,
+            nodeProperties: { ...rest.nodeProperties, ...removed } as NodeProperties,
             nodeSize: ns,
             nodeType: node.nodeType,
             nodeMetadata: { ...rest.nodeMetadata, notes }
@@ -447,6 +375,58 @@ const DetailsPanel = memo(() => {
     [saveState]
   )
 
+  // Fields declared by the type are part of its schema: only the others can be renamed or removed
+  const isCustomProperty = (key: string) =>
+    !!currentNodeType && key !== 'nodeLabel' && !currentNodeType.fields.some((f) => f.name === key)
+
+  const saveProperties = (
+    nodeProperties: NodeProperties,
+    removed: Record<string, unknown> = {}
+  ) => {
+    // A pending debounced save holds the old properties and would bring a removed one back
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    pendingSaveRef.current = null
+    const newFd = { ...formDataRef.current, nodeProperties }
+    formDataRef.current = newFd
+    setFormData(newFd)
+    saveState(newFd, nodeSizeRef.current, removed)
+  }
+
+  const isValidName = (name: string) => {
+    const error = propertyKeyError(name, Object.keys(formDataRef.current.nodeProperties))
+    if (error) toast.error(error)
+    return !error
+  }
+
+  const addProperty = (name: string, value: string) => {
+    if (!isValidName(name)) return false
+    // Empty values are dropped when the graph is read back
+    if (!value) {
+      toast.error('Property value is required')
+      return false
+    }
+    saveProperties({ ...formDataRef.current.nodeProperties, [name]: value } as NodeProperties)
+    return true
+  }
+
+  const removeProperty = (key: string) => {
+    const properties: Record<string, unknown> = { ...formDataRef.current.nodeProperties }
+    const removed = { [key]: removalPatch(properties[key]) }
+    delete properties[key]
+    saveProperties(properties as NodeProperties, removed)
+  }
+
+  const renameProperty = (key: string, name: string) => {
+    if (name === key) return true
+    if (!isValidName(name)) return false
+    const properties: Record<string, unknown> = { ...formDataRef.current.nodeProperties }
+    const removed = { [key]: removalPatch(properties[key]) }
+    properties[name] = properties[key]
+    delete properties[key]
+    saveProperties(properties as NodeProperties, removed)
+    return true
+  }
+
   const handleSizeChange = useCallback(
     (val: number) => {
       nodeSizeRef.current = val
@@ -500,205 +480,169 @@ const DetailsPanel = memo(() => {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-background">
+    <div className="flex flex-col h-full overflow-hidden">
       {/* Hero */}
-      <div className="px-6 pt-5 pb-4 space-y-3 shrink-0">
-        <div className="flex items-start gap-3">
-          {canEdit ? (
-            <button
-              onClick={() => setOpenIconPicker(true)}
-              className="shrink-0 mt-1.5 hover:opacity-70 transition-opacity"
-            >
-              {IconComponent({ size: 24 })}
-            </button>
-          ) : (
-            <div className="shrink-0 mt-1.5">{IconComponent({ size: 24 })}</div>
-          )}
+      <div className="flex shrink-0 items-center gap-3 px-3 pt-4 pb-5">
+        <button
+          onClick={() => setOpenIconPicker(true)}
+          disabled={!canEdit}
+          aria-label="Change icon"
+          className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground/10 bg-foreground/[0.035] transition-opacity enabled:hover:opacity-80 [&>div]:bg-transparent! [&_svg]:text-foreground"
+        >
+          {IconComponent({ size: 32 })}
+          <span
+            className="absolute -top-0.5 -left-0.5 size-3 rounded-full ring-2 ring-card"
+            style={{ backgroundColor: node.nodeColor || typeColor }}
+          />
+        </button>
+        <div className="min-w-0 flex-1">
           {canEdit ? (
             <TitleInput value={formData.nodeLabel} onChange={handleLabelCommit} />
           ) : (
-            <span className="min-w-0 flex-1 text-2xl font-bold truncate">{formData.nodeLabel}</span>
+            <span className="block text-[17px] leading-tight font-semibold [overflow-wrap:anywhere]">
+              {formData.nodeLabel}
+            </span>
           )}
-          <div className="shrink-0 mt-0.5">
-            <NodeActions node={node} />
-          </div>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{node.nodeType}</p>
         </div>
-        <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-muted text-muted-foreground">
-          {node.nodeType}
-        </span>
+        <div className="-mt-2 flex shrink-0 items-center self-start">
+          <NodeActions node={node} />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-6 shrink-0"
+            aria-label="Close"
+            onClick={() => setCurrentNodeId(null)}
+          >
+            <X className="size-3.5" />
+          </Button>
+        </div>
       </div>
 
       {/* Enrich CTA */}
       {canEdit && (
-        <div className="px-6 pb-4 shrink-0">
+        <div className="shrink-0 px-3 pb-3">
           <LaunchFlow values={[node.id]} type={node.nodeType}>
-            <Button className="rounded-full h-8 gap-1.5 px-4 text-sm" size="sm">
-              <Rocket className="size-3.5" strokeWidth={1.7} />
-              Enrich
-            </Button>
+            <Button size="sm">Enrich</Button>
           </LaunchFlow>
         </div>
       )}
 
-      {/* Tabs */}
-      <Tabs
-        defaultValue="properties"
-        className="flex-1 min-h-0 flex flex-col overflow-hidden gap-0"
-      >
-        <div className="px-3 pb-0 shrink-0 border-b">
-          <TabsList className="w-full h-9 bg-transparent rounded-none p-0 gap-0">
-            <TabsTrigger
-              value="properties"
-              className="flex-1 rounded-none border-0 border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs h-full"
-            >
-              Properties
-            </TabsTrigger>
-            <TabsTrigger
-              value="neighbors"
-              className="flex-1 rounded-none border-0 border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs h-full"
-            >
-              Neighbors
-            </TabsTrigger>
-            <TabsTrigger
-              value="relations"
-              className="flex-1 rounded-none border-0 border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs h-full"
-            >
-              Relations
-            </TabsTrigger>
-            {canEdit && (
-              <TabsTrigger
-                value="appearance"
-                className="flex-1 rounded-none border-0 border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs h-full"
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <CollapsibleSection label="Properties" defaultOpen>
+          {propertiesFields.length > 0 ? (
+            propertiesFields.map(([key, value]) => (
+              <PropertyRow
+                key={key}
+                label={key}
+                copyValue={copyField(value)}
+                onRename={
+                  // Event handlers only: the refs are never read during render
+                  // eslint-disable-next-line react-hooks/refs
+                  canEdit && isCustomProperty(key) ? (name) => renameProperty(key, name) : undefined
+                }
+                // Event handlers only: the refs are never read during render
+                // eslint-disable-next-line react-hooks/refs
+                onRemove={canEdit && isCustomProperty(key) ? () => removeProperty(key) : undefined}
               >
-                Style
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </div>
-
-        {/* Properties tab */}
-        <TabsContent value="properties" className="flex-1 min-h-0 overflow-y-auto mt-0 pb-6">
-          <CollapsibleSection label="Properties" defaultOpen noBorderTop>
-            {propertiesFields.length > 0 ? (
-              propertiesFields.map(([key, value]) => (
-                <PropertyRow key={key} label={key} copyValue={copyField(value)}>
-                  {typeof value === 'boolean' ? (
-                    canEdit ? (
-                      <Switch
-                        checked={value}
-                        // handlePropertyBlur reads formDataRef.current, but only ever runs
-                        // from this onCheckedChange callback (a real event handler) — never
-                        // during render. The lint rule can't see that from here.
-                        // eslint-disable-next-line react-hooks/refs
-                        onCheckedChange={(checked) => handlePropertyBlur(key, checked)}
-                        className="scale-75"
-                      />
-                    ) : (
-                      <span className="text-muted-foreground">{value ? 'Yes' : 'No'}</span>
-                    )
-                  ) : typeof value === 'number' ? (
-                    <StatusCodeBadge statusCode={value} />
-                  ) : typeof value === 'string' && value.startsWith('https://') ? (
-                    <a
-                      href={value}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-                    >
-                      <Link2 className="size-3 shrink-0" />
-                      <span className="truncate">{new URL(value).hostname}</span>
-                    </a>
-                  ) : value && typeof value === 'object' && value.constructor === Object ? (
-                    <PopoverProperty label={key} property={value as object} />
-                  ) : getNodePropertyType(key) === 'list' ? (
-                    canEdit ? (
-                      <TagsInput
-                        value={(value as string[] | undefined) || []}
-                        onChange={(tags) => handlePropertyBlur(key, tags)}
-                        orientation="vertical"
-                        placeholder={
-                          (value as string[] | undefined)?.length === 0
-                            ? 'Empty'
-                            : `Enter ${key.toLowerCase()}`
-                        }
-                      />
-                    ) : (
-                      <span className="text-muted-foreground truncate">
-                        {Array.isArray(value) ? value.join(', ') : formatValue(value)}
-                      </span>
-                    )
-                  ) : canEdit ? (
-                    <PropertyInput
-                      value={String(value || '')}
-                      onBlur={(val) => handlePropertyBlur(key, val)}
+                {typeof value === 'boolean' ? (
+                  canEdit ? (
+                    <Switch
+                      checked={value}
+                      // handlePropertyBlur reads formDataRef.current, but only ever runs
+                      // from this onCheckedChange callback (a real event handler) — never
+                      // during render. The lint rule can't see that from here.
+                      // eslint-disable-next-line react-hooks/refs
+                      onCheckedChange={(checked) => handlePropertyBlur(key, checked)}
+                      className="scale-75"
                     />
                   ) : (
-                    <span className="text-muted-foreground truncate">{formatValue(value)}</span>
-                  )}
-                </PropertyRow>
-              ))
-            ) : (
-              <p className="px-6 py-2 text-sm text-muted-foreground/40">No properties</p>
-            )}
-          </CollapsibleSection>
-
-          <CollapsibleSection label="Notes" defaultOpen>
-            <div className="min-h-[120px]">
-              <MinimalTiptapEditor
-                value={formData.notes}
-                onChange={canEdit ? handleNotesChange : undefined}
-                output="html"
-                placeholder={canEdit ? 'Write something...' : ''}
-                showToolbar={false}
-                editorContentClassName="px-6 py-3 !max-w-none prose-sm"
-                immediatelyRender={false}
-                editable={canEdit}
-              />
-            </div>
-          </CollapsibleSection>
-
-          {metadataFields.length > 0 && (
-            <CollapsibleSection label="Metadata" defaultOpen={false}>
-              {metadataFields.map(([key, value]) => (
-                <PropertyRow
-                  key={key}
-                  label={key}
-                  copyValue={typeof value === 'string' ? value : undefined}
-                >
-                  <span className="text-muted-foreground truncate">
-                    {key.includes('_at') || key.includes('date')
-                      ? formatDate(value)
-                      : formatValue(value)}
-                  </span>
-                </PropertyRow>
-              ))}
-            </CollapsibleSection>
+                    <span className="text-muted-foreground">{value ? 'Yes' : 'No'}</span>
+                  )
+                ) : typeof value === 'number' ? (
+                  <StatusCodeBadge statusCode={value} />
+                ) : typeof value === 'string' && value.startsWith('https://') ? (
+                  <a
+                    href={value}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                  >
+                    <Link2 className="size-3 shrink-0" />
+                    <span className="truncate">{new URL(value).hostname}</span>
+                  </a>
+                ) : value && typeof value === 'object' && value.constructor === Object ? (
+                  <PopoverProperty label={key} property={value as object} />
+                ) : getNodePropertyType(key) === 'list' ? (
+                  canEdit ? (
+                    <TagsInput
+                      value={(value as string[] | undefined) || []}
+                      onChange={(tags) => handlePropertyBlur(key, tags)}
+                      orientation="vertical"
+                      placeholder={
+                        (value as string[] | undefined)?.length === 0
+                          ? 'Empty'
+                          : `Enter ${key.toLowerCase()}`
+                      }
+                    />
+                  ) : (
+                    <span className="text-muted-foreground truncate">
+                      {Array.isArray(value) ? value.join(', ') : formatValue(value)}
+                    </span>
+                  )
+                ) : canEdit ? (
+                  <PropertyInput
+                    value={String(value || '')}
+                    onBlur={(val) => handlePropertyBlur(key, val)}
+                  />
+                ) : (
+                  <span className="text-muted-foreground truncate">{formatValue(value)}</span>
+                )}
+              </PropertyRow>
+            ))
+          ) : (
+            <p className="px-3 py-2 text-sm text-muted-foreground/40">No properties</p>
           )}
-        </TabsContent>
+          {canEdit && <AddProperty key={node.id} onAdd={addProperty} />}
+        </CollapsibleSection>
 
-        {/* Neighbors tab */}
-        <TabsContent value="neighbors" className="flex-1 min-h-0 overflow-hidden mt-0">
-          <NeighborsGraph
-            sketchId={sketchId as string}
-            currentNode={node}
-            nodeLength={nodesLength}
-          />
-        </TabsContent>
+        <CollapsibleSection label="Notes">
+          <div className="min-h-[120px]">
+            <MinimalTiptapEditor
+              value={formData.notes}
+              onChange={canEdit ? handleNotesChange : undefined}
+              output="html"
+              placeholder={canEdit ? 'Write something...' : ''}
+              showToolbar={false}
+              editorContentClassName="px-3 py-3 !max-w-none prose-sm"
+              immediatelyRender={false}
+              editable={canEdit}
+            />
+          </div>
+        </CollapsibleSection>
 
-        {/* Relations tab */}
-        <TabsContent value="relations" className="flex-1 min-h-0 overflow-y-auto mt-0 pb-6">
-          <div className="p-4">
+        <CollapsibleSection label="Neighbors" count={neighborCount} defaultOpen>
+          <div className="-my-1.5 h-80 overflow-hidden">
+            <NeighborsGraph
+              sketchId={sketchId as string}
+              currentNode={node}
+              nodeLength={nodesLength}
+            />
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection label="Relations" count={relations.length}>
+          <div className="max-h-80 overflow-y-auto p-3">
             <Relationships
               sketchId={sketchId as string}
               nodeId={node.id}
               nodeLength={nodesLength}
             />
           </div>
-        </TabsContent>
+        </CollapsibleSection>
 
-        {/* Appearance tab */}
-        <TabsContent value="appearance" className="flex-1 min-h-0 overflow-y-auto mt-0 pb-6">
-          <CollapsibleSection label="Visual" defaultOpen noBorderTop>
+        {canEdit && (
+          <CollapsibleSection label="Style">
             <PropertyRow label={`Size (${nodeSize})`}>
               <Slider
                 value={[nodeSize]}
@@ -768,8 +712,26 @@ const DetailsPanel = memo(() => {
               />
             </PropertyRow>
           </CollapsibleSection>
-        </TabsContent>
-      </Tabs>
+        )}
+
+        {metadataFields.length > 0 && (
+          <CollapsibleSection label="Metadata">
+            {metadataFields.map(([key, value]) => (
+              <PropertyRow
+                key={key}
+                label={key}
+                copyValue={typeof value === 'string' ? value : undefined}
+              >
+                <span className="text-muted-foreground truncate">
+                  {key.includes('_at') || key.includes('date')
+                    ? formatDate(value)
+                    : formatValue(value)}
+                </span>
+              </PropertyRow>
+            ))}
+          </CollapsibleSection>
+        )}
+      </div>
 
       <IconPicker
         // @ts-expect-error handleIconSelect takes a plain string, IconPicker expects a Lucide icon name

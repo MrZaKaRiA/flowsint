@@ -298,7 +298,10 @@ export const useGraphStore = create<GraphState>()(
         const filteredNodes = computeFilteredNodes(nodes, filters)
         const filteredEdges = computeFilteredEdges(updatedEdges, filteredNodes)
         const edge = edgesMapping.get(edgeId)
-        if (edge) edgesMapping.set(edgeId, { ...edge, ...updates } as GraphEdge)
+        if (edge) {
+          edgesMapping.delete(edgeId)
+          edgesMapping.set(updates.id ?? edgeId, { ...edge, ...updates } as GraphEdge)
+        }
         const selectedNodesWithEdgesAsList = computeSelectedNodesWithEdgesAsList(
           get().selectedNodes,
           edgesMapping

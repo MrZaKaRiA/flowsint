@@ -8,10 +8,9 @@ import { useIcon } from '@/hooks/use-icon'
 import { useConfirm } from '@/components/use-confirm-dialog'
 import { usePermissions } from '@/hooks/use-can'
 import { sketchService } from '@/api/sketch-service'
-import { CopyButton } from '@/components/copy'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
+import { propertyKeyError, RESERVED_EDGE_KEYS } from '@/lib/node-properties'
+import { AddProperty, CollapsibleSection, PropertyInput, PropertyRow } from './property-rows'
 import { Input } from '@/components/ui/input'
 
 const EdgeDetailsPanel = memo(() => {
@@ -45,6 +44,53 @@ const EdgeDetailsPanel = memo(() => {
     e.stopPropagation()
   }, [])
 
+  // `changes` holds only what moved: a null value deletes the property
+  const saveProperties = async (changes: Record<string, string | null>) => {
+    if (!edge || !sketchId) return
+    const previous = edge.properties ?? {}
+    const properties = { ...previous }
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) delete properties[key]
+      else properties[key] = value
+    }
+    updateEdge(edge.id, { properties })
+    try {
+      await sketchService.updateEdge(
+        sketchId,
+        JSON.stringify({ relationshipId: edge.id, data: changes })
+      )
+    } catch {
+      updateEdge(edge.id, { properties: previous })
+      toast.error('Failed to update relationship.')
+    }
+  }
+
+  const isValidName = (name: string) => {
+    const taken = [...Object.keys(edge?.properties ?? {}), ...RESERVED_EDGE_KEYS]
+    const error = propertyKeyError(name, taken)
+    if (error) toast.error(error)
+    return !error
+  }
+
+  const addProperty = (name: string, value: string) => {
+    if (!isValidName(name)) return false
+    saveProperties({ [name]: value })
+    return true
+  }
+
+  const setProperty = (key: string, value: string) => {
+    if (value !== String(edge?.properties?.[key])) saveProperties({ [key]: value })
+  }
+
+  const removeProperty = (key: string) => saveProperties({ [key]: null })
+
+  const renameProperty = (key: string, name: string) => {
+    if (name === key) return true
+    if (!isValidName(name)) return false
+    saveProperties({ [name]: String(edge?.properties?.[key]), [key]: null })
+    return true
+  }
+
   const handleBlur = useCallback(async () => {
     if (!edge || !labelRef.current?.value || !sketchId) return
     const newLabel = labelRef.current.value.trim()
@@ -56,13 +102,16 @@ const EdgeDetailsPanel = memo(() => {
 
       // Call API
       try {
-        await sketchService.updateEdge(
+        const result = (await sketchService.updateEdge(
           sketchId,
           JSON.stringify({
             relationshipId: edge.id,
             data: { label: newLabel }
           })
-        )
+        )) as { relationship: { id: string } }
+        // The database recreates the relationship, under a new id
+        updateEdge(edge.id, { id: result.relationship.id })
+        setCurrentEdgeId(result.relationship.id)
         toast.success('Relationship updated successfully.')
       } catch {
         // Rollback on error
@@ -70,7 +119,7 @@ const EdgeDetailsPanel = memo(() => {
         toast.error('Failed to update relationship.')
       }
     }
-  }, [edge, updateEdge, sketchId])
+  }, [edge, updateEdge, sketchId, setCurrentEdgeId])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -138,11 +187,12 @@ const EdgeDetailsPanel = memo(() => {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-x-hidden overflow-y-auto bg-card">
+    <div className="flex flex-col h-full overflow-x-hidden overflow-y-auto">
       {/* Header */}
-      <div className="flex items-center bg-card h-10 sticky w-full top-0 border-b justify-start px-3 gap-2 z-1">
+      <div className="flex items-center bg-card h-12 shrink-0 sticky w-full top-0 justify-start px-3 gap-2 z-1">
         <Link2 className="h-3 w-3 text-muted-foreground shrink-0" />
         <Input
+          key={edge.id}
           ref={labelRef}
           className="h-7 text-sm font-semibold border-0 px-1 focus-visible:ring-1"
           defaultValue={edge.label || 'Relationship'}
@@ -179,7 +229,7 @@ const EdgeDetailsPanel = memo(() => {
       {/* Content */}
       <div className="flex-1 overflow-x-hidden">
         {/* Connection Flow */}
-        <div className="px-3 py-3 border-b border-border">
+        <div className="px-2 py-2">
           <div className="flex items-center gap-2">
             {/* Source Node */}
             <button
@@ -217,102 +267,33 @@ const EdgeDetailsPanel = memo(() => {
           </div>
         </div>
 
-        {/* Properties */}
-        <div className="w-full overflow-x-hidden">
-          {/* Label */}
-          <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-            <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-              Label
-            </div>
-            <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0 gap-1">
-              <div className="truncate font-semibold">
-                {edge.label || <span className="italic text-muted-foreground">N/A</span>}
-              </div>
-              {edge.label && <CopyButton className="h-5 w-5 shrink-0" content={edge.label} />}
-            </div>
-          </div>
+        <div>
+          <CollapsibleSection label="Properties" defaultOpen>
+            <PropertyRow label="Label" copyValue={edge.label}>
+              <span className="truncate px-1">{edge.label || 'N/A'}</span>
+            </PropertyRow>
 
-          {/* Type */}
-          {edge.type && (
-            <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-              <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-                Type
-              </div>
-              <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0">
-                <Badge variant="secondary" className="truncate text-[10px] px-1.5 py-0">
-                  {edge.type}
-                </Badge>
-              </div>
-            </div>
-          )}
+            {Object.entries(edge.properties ?? {}).map(([key, value]) => (
+              <PropertyRow
+                key={`${edge.id}-${key}`}
+                label={key}
+                copyValue={String(value)}
+                onRename={canEdit ? (name) => renameProperty(key, name) : undefined}
+                onRemove={canEdit ? () => removeProperty(key) : undefined}
+              >
+                {canEdit ? (
+                  <PropertyInput value={String(value)} onBlur={(val) => setProperty(key, val)} />
+                ) : (
+                  <span className="text-muted-foreground truncate">{String(value)}</span>
+                )}
+              </PropertyRow>
+            ))}
+            {canEdit && <AddProperty key={edge.id} onAdd={addProperty} />}
 
-          {/* Caption */}
-          {edge.caption && (
-            <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-              <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-                Caption
-              </div>
-              <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0 gap-1">
-                <div className="truncate font-semibold">{edge.caption}</div>
-                <CopyButton className="h-5 w-5 shrink-0" content={edge.caption} />
-              </div>
-            </div>
-          )}
-
-          {/* Date */}
-          {edge.date && (
-            <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-              <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-                Date
-              </div>
-              <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0 gap-1">
-                <div className="truncate font-semibold">{edge.date}</div>
-                <CopyButton className="h-5 w-5 shrink-0" content={edge.date} />
-              </div>
-            </div>
-          )}
-
-          {/* Confidence Level */}
-          {edge.confidence_level !== undefined && edge.confidence_level !== null && (
-            <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-              <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-                Confidence
-              </div>
-              <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0 gap-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-1.5 flex-1 min-w-10 max-w-[60px] bg-muted rounded-full overflow-hidden">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-all',
-                        Number(edge.confidence_level) >= 70
-                          ? 'bg-green-500'
-                          : Number(edge.confidence_level) >= 40
-                            ? 'bg-yellow-500'
-                            : 'bg-red-500'
-                      )}
-                      style={{ width: `${Number(edge.confidence_level)}%` }}
-                    />
-                  </div>
-                  <span className="font-semibold text-[10px] shrink-0">
-                    {edge.confidence_level}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ID */}
-          <div className="flex w-full bg-card items-center divide-x divide-border border-b border-border p-0">
-            <div className="w-1/2 px-3 py-1.5 text-xs text-muted-foreground font-normal truncate">
-              ID
-            </div>
-            <div className="w-1/2 px-3 py-1.5 text-xs font-medium flex items-center justify-between min-w-0 gap-1">
-              <code className="truncate text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">
-                {edge.id}
-              </code>
-              <CopyButton className="h-5 w-5 shrink-0" content={edge.id} />
-            </div>
-          </div>
+            <PropertyRow label="ID" copyValue={edge.id}>
+              <span className="block truncate px-1 font-mono text-xs">{edge.id}</span>
+            </PropertyRow>
+          </CollapsibleSection>
         </div>
       </div>
     </div>

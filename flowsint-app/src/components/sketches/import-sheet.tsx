@@ -112,12 +112,12 @@ export function ImportSheet({ sketchId }: ImportSheetProps) {
       <SheetContent
         side="right"
         className={cn(
-          'flex flex-col h-full overflow-hidden py-2', // full height, vertical layout
+          'flex flex-col overflow-hidden py-2',
           analysisResult ? 'sm:max-w-[85vw]' : 'sm:max-w-2xl'
         )}
       >
         {/* Header stays fixed */}
-        <SheetHeader className="shrink-0 border-b bg-background p-0 h-19 px-6 justify-center flex-col flex items-start">
+        <SheetHeader className="shrink-0 border-b p-0 h-19 px-6 justify-center flex-col flex items-start">
           <SheetTitle>Import entities</SheetTitle>
           <SheetDescription>
             Upload a TXT file with one value per line to import entities into your sketch

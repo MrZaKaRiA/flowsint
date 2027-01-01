@@ -62,19 +62,19 @@ const NeighborsGraph = memo(
         </div>
       )
     return (
-      <div ref={containerRef} className="overflow-hidden bg-background relative h-full w-full">
+      <div ref={containerRef} className="overflow-hidden relative h-full w-full">
         {isLoading || !neighborsData || !nodes ? (
           <div className="flex items-center justify-center grow h-full">
             <Loader />
           </div>
         ) : (
           <>
-            <div className="top-0 left-0 bg-card/60 backdrop-blur z-10 p-1 rounded-br-lg absolute text-sm flex gap-1">
+            <div className="top-0 left-0 z-10 absolute px-3 py-2 text-sm flex gap-1">
               <span className="font-semibold">{neighborsData.nds.length - 1}</span>
               <span className="opacity-70">neighbor(s)</span>
             </div>
 
-            <div className="top-.5 p-1 right-8 bg-card/60 backdrop-blur z-10 rounded-br-lg absolute text-sm flex gap-1">
+            <div className="top-0 right-8 p-1 z-10 absolute text-sm flex gap-1">
               <Button onClick={handleRefetch} variant={'ghost'} size={'icon'} className="h-6 w-6">
                 <RotateCcw className="h-3.5 w-3.5 opacity-70" />
               </Button>
