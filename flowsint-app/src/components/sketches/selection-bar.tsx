@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { useGraphStore } from '@/stores/graph-store'
 import { useGraphSettingsStore } from '@/stores/graph-settings-store'
 import { useLayoutStore } from '@/stores/layout-store'
-import LaunchFlow from './launch-enricher'
+import { EnrichButton } from './enrich-button'
 
 const PILL = 'h-8 rounded-full'
 
@@ -97,11 +97,7 @@ function Actions() {
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex">
-              <LaunchFlow disabled={!sameType} values={sameType ? ids : []} type={type}>
-                <Button variant="primary" disabled={!sameType} className={PILL}>
-                  <ICONS.enricher /> Enrich
-                </Button>
-              </LaunchFlow>
+              <EnrichButton disabled={!sameType} values={sameType ? ids : []} type={type} />
             </div>
           </TooltipTrigger>
           <TooltipContent>
