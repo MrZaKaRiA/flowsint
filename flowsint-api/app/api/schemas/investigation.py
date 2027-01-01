@@ -25,6 +25,7 @@ class InvestigationRead(ORMBase):
     last_updated_at: datetime
     status: str
     owner: Optional[ProfileRead] = None
+    collaborators: list[ProfileRead] = []
     sketches: list[SketchRead] = []
     analyses: list[AnalysisRead] = []
     current_user_role: Optional[str] = None

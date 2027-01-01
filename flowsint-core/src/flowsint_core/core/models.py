@@ -83,6 +83,15 @@ class Investigation(Base):
         passive_deletes=True,
         cascade="save-update, merge",
     )
+
+    @property
+    def collaborators(self) -> list["Profile"]:
+        """Everyone with a role on the investigation, the owner first."""
+        return sorted(
+            (entry.user for entry in self.user_roles),
+            key=lambda user: user.id != self.owner_id,
+        )
+
     __table_args__ = (
         Index("idx_investigations_id", "id"),
         Index("idx_investigations_owner_id", "owner_id"),

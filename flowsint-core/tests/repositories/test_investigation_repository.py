@@ -128,3 +128,18 @@ class TestInvestigationRepository:
         result = repo.get_user_role(user.id, inv.id)
         assert result is not None
         assert Role.OWNER in result.roles
+
+    def test_accessible_investigations_expose_collaborators_owner_first(
+        self, db_session
+    ):
+        self._setup(db_session)
+        repo = InvestigationRepository(db_session)
+        inv = InvestigationFactory()
+        viewer = InvestigationUserRoleFactory(investigation=inv, roles=[Role.VIEWER])
+        InvestigationUserRoleFactory(
+            investigation=inv, user=inv.owner, roles=[Role.OWNER]
+        )
+
+        [found] = repo.get_accessible_by_user(inv.owner_id)
+
+        assert [p.id for p in found.collaborators] == [inv.owner_id, viewer.user_id]
