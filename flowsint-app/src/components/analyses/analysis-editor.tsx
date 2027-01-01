@@ -14,7 +14,7 @@ import {
   MoreVertical
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { useConfirm } from '../use-confirm-dialog'
 import { Editor } from '@tiptap/core'
 import { Link, useParams } from '@tanstack/react-router'
@@ -254,12 +254,8 @@ export const AnalysisEditor = ({
     }
   }, [analysis, editor])
 
-  useKeyboardShortcut({
-    key: 's',
-    ctrlOrCmd: true,
-    callback: () => {
-      handleManualSave()
-    }
+  useShortcut('save', () => {
+    handleManualSave()
   })
 
   if (isLoading) {

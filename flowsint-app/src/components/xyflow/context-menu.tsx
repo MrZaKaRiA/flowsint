@@ -1,5 +1,5 @@
 import React, { JSX, useEffect, useRef } from 'react'
-import { useKeyboard } from '@/hooks/use-keyboard'
+import { useShortcut } from '@/hooks/use-shortcut'
 
 interface ContextMenuProps {
   top?: number
@@ -32,7 +32,7 @@ export default function ContextMenu({
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Close menu on ESC key
-  useKeyboard('Escape', () => {
+  useShortcut('dismiss', () => {
     setMenu?.(null)
   })
 

@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useGraphStore } from '@/stores/graph-store'
 // import { useCreateOnPaste } from './use-create-on-paste'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 
 export const useKeyboardEvents = (_sketchId: string) => {
   const setSelectedNodes = useGraphStore((s) => s.setSelectedNodes)
@@ -12,9 +12,5 @@ export const useKeyboardEvents = (_sketchId: string) => {
   }, [filteredNodes, setSelectedNodes])
 
   // useCreateOnPaste(sketchId)
-  useKeyboardShortcut({
-    key: 'a',
-    ctrlOrCmd: true,
-    callback: handleCheckAll
-  })
+  useShortcut('selectAll', handleCheckAll)
 }

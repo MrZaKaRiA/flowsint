@@ -16,11 +16,11 @@ import {
   ChevronDown,
   SquareDashed
 } from 'lucide-react'
-import { memo, useCallback } from 'react'
+import { memo, useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import { Separator } from '../ui/separator'
 import { NetworkIcon } from '../icons/network'
-import { useKeyboard } from '@/hooks/use-keyboard'
+import { useHoldShortcut, useShortcut } from '@/hooks/use-shortcut'
 import { usePermissions } from '@/hooks/use-can'
 import {
   DropdownMenu,
@@ -100,11 +100,15 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
   const setOpenAddRelationDialog = useGraphStore((state) => state.setOpenAddRelationDialog)
   const setOpenMergeDialog = useGraphStore((state) => state.setOpenMergeDialog)
 
-  useKeyboard(
-    's',
-    () => setIsSelectorModeActive(true),
-    () => setIsSelectorModeActive(false)
-  )
+  // releasing the key must not close a selection mode opened from the button
+  const heldSelector = useRef(false)
+  useHoldShortcut('selectMode', (held) => {
+    if (held === heldSelector.current) return
+    if (held && useGraphControls.getState().isSelectorModeActive) return
+    heldSelector.current = held
+    setIsSelectorModeActive(held)
+  })
+  useShortcut('fitView', () => zoomToFit())
 
   const handleApplyForceLayout = useCallback(async () => {
     const confirmed = await confirm({

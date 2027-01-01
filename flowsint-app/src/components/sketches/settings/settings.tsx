@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { SHORTCUTS, formatShortcut, type ShortcutId } from '@/lib/shortcuts'
 import {
   Sheet,
   SheetClose,
@@ -23,7 +24,6 @@ import { Slider } from '@/components/ui/slider'
 import { toast } from 'sonner'
 import { clearIconTypeCache } from '@/components/sketches/graph/utils/image-cache'
 import { useGraphSettingsStore } from '@/stores/graph-settings-store'
-import { isMacOS } from '@/components/analyses/editor/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Sketch } from '@/types'
 import { useParams } from '@tanstack/react-router'
@@ -793,45 +793,20 @@ export function KeyboardShortcuts() {
   const keyboardShortcutsOpen = useGraphSettingsStore((s) => s.keyboardShortcutsOpen)
   const setKeyboardShortcutsOpen = useGraphSettingsStore((s) => s.setKeyboardShortcutsOpen)
 
-  const isMac = isMacOS()
-  const modKey = isMac ? '⌘' : 'Ctrl'
-
-  const shortcuts = [
-    {
-      category: 'Navigation & panels',
-      items: [
-        { key: `${modKey}+L`, description: 'Toggle analysis panel' },
-        { key: `${modKey}+B`, description: 'Toggle panel' },
-        { key: `${modKey}+D`, description: 'Toggle console' },
-        { key: `${modKey}+J`, description: 'Open command palette' }
-      ]
-    },
-    {
-      category: 'Graph',
-      items: [
-        { key: `S`, description: 'Hold to activate selection' },
-        { key: `Shift`, description: 'Hold while clicking on nodes to add to selection' }
-      ]
-    },
-    {
-      category: 'Settings',
-      items: [
-        { key: `${modKey}+G`, description: 'Toggle graph settings' },
-        { key: `${modKey}+K`, description: 'Toggle keyboard shortcuts' }
-      ]
-    },
-    {
-      category: 'Chat & assistant',
-      items: [
-        { key: `${modKey}+E`, description: 'Toggle chat assistant' },
-        { key: 'Escape', description: 'Close chat assistant' }
-      ]
-    },
-    {
-      category: 'File operations',
-      items: [{ key: `${modKey}+S`, description: 'Save (Analysis/Flow)' }]
-    }
-  ]
+  const rows = Object.entries(SHORTCUTS).map(([id, shortcut]) => ({
+    key: formatShortcut(id as ShortcutId),
+    description: shortcut.description,
+    category: shortcut.category
+  }))
+  rows.push({
+    key: 'Shift + click',
+    description: 'Add or remove a node from the selection',
+    category: 'Graph'
+  })
+  const shortcuts = [...new Set(rows.map((row) => row.category))].map((category) => ({
+    category,
+    items: rows.filter((row) => row.category === category)
+  }))
 
   return (
     <Sheet open={keyboardShortcutsOpen} onOpenChange={setKeyboardShortcutsOpen}>

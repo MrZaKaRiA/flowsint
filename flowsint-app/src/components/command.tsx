@@ -11,7 +11,7 @@ import {
   CommandList,
   CommandSeparator
 } from '@/components/ui/command'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { Button } from './ui/button'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -54,12 +54,8 @@ export function Command({ trigger = 'field' }: { trigger?: 'field' | 'icon' | 'n
     enabled: open // Only fetch when dialog is open
   })
 
-  useKeyboardShortcut({
-    key: 'j',
-    ctrlOrCmd: true,
-    callback: () => {
-      setOpen((prev) => !prev)
-    }
+  useShortcut('commandPalette', () => {
+    setOpen((prev) => !prev)
   })
 
   // Filter investigations and analyses based on search query

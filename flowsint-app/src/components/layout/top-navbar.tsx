@@ -17,7 +17,7 @@ import { useConfirm } from '../use-confirm-dialog'
 import { sketchService } from '@/api/sketch-service'
 import { exportToPNG } from '../sketches/graph/utils/export-to-png'
 import { toast } from 'sonner'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { usePermissions } from '@/hooks/use-can'
 
 export function InvestigationMenu({
@@ -46,17 +46,9 @@ export function InvestigationMenu({
   const navigate = useNavigate()
   const { confirm } = useConfirm()
 
-  useKeyboardShortcut({
-    key: 'g',
-    ctrlOrCmd: true,
-    callback: toggleSettingsModal
-  })
+  useShortcut('graphSettings', toggleSettingsModal)
 
-  useKeyboardShortcut({
-    key: 'k',
-    ctrlOrCmd: true,
-    callback: toggleKeyboardShortcutsModal
-  })
+  useShortcut('shortcutsHelp', toggleKeyboardShortcutsModal)
 
   // Delete sketch mutation
   const deleteSketchMutation = useMutation({

@@ -3,7 +3,8 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { ChatPanel } from './chat-prompt'
 import { Button } from '../ui/button'
 import { X, Plus, History } from 'lucide-react'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
+import { formatShortcut } from '@/lib/shortcuts'
 import { Card } from '../ui/card'
 import { useLayoutStore } from '@/stores/layout-store'
 import { cn } from '@/lib/utils'
@@ -39,17 +40,9 @@ function FloatingChat() {
 
   const isStreaming = status === 'streaming' || status === 'submitted'
 
-  const { isMac } = useKeyboardShortcut({
-    key: 'e',
-    ctrlOrCmd: true,
-    callback: toggleChat
-  })
+  useShortcut('toggleChat', toggleChat)
 
-  useKeyboardShortcut({
-    key: 'Escape',
-    ctrlOrCmd: false,
-    callback: closeChat
-  })
+  useShortcut('dismiss', closeChat)
 
   const handleCreateNewChat = () => {
     createNewChat()
@@ -64,7 +57,7 @@ function FloatingChat() {
     }
   }, [messages])
 
-  const keyboardShortcut = isMac ? '⌘+E' : 'Ctrl+E'
+  const keyboardShortcut = formatShortcut('toggleChat')
 
   return (
     <>

@@ -2,6 +2,7 @@ import { memo, useRef, type PointerEvent } from 'react'
 import { useGraphStore } from '@/stores/graph-store'
 import { GraphNode } from '@/types'
 import { GRAPH_COLORS } from '../graph-viewer'
+import { isClick, mergeById, nodeAt } from './selection'
 
 type NodePoints = ([number, number] | [number, number, number])[]
 type NodePointObject = Record<string, NodePoints>
@@ -32,17 +33,24 @@ export function Rectangle({
   const setSelectedNodes = useGraphStore((s) => s.setSelectedNodes)
   const selectedNodes = useGraphStore((s) => s.selectedNodes)
   const setCurrentNodeId = useGraphStore((s) => s.setCurrentNodeId)
+  const toggleNodeSelection = useGraphStore((s) => s.toggleNodeSelection)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
   const startPointRef = useRef<[number, number] | null>(null)
   const nodePointsRef = useRef<NodePointObject>({})
   const lastSelectedIds = useRef<Set<string>>(new Set())
+  // with shift held, a drag adds to what was already selected
+  const keptRef = useRef<GraphNode[]>([])
+  const downRef = useRef<[number, number]>([0, 0])
 
   function handlePointerDown(e: PointerEvent) {
     const canvas = canvasRef.current
     if (!canvas) return
 
     canvas.setPointerCapture(e.pointerId)
+    keptRef.current = e.shiftKey ? selectedNodes : []
+    downRef.current = getRelativeCoordinates(e, canvas)
+    lastSelectedIds.current = new Set(keptRef.current.map((n) => n.id))
     startPointRef.current = getRelativeCoordinates(e, canvas)
 
     nodePointsRef.current = {}
@@ -105,7 +113,8 @@ export function Rectangle({
         localSelectedNodes.push(node)
       }
     }
-    const newIds = new Set(localSelectedNodes.map((n) => n.id))
+    const nextSelection = mergeById(keptRef.current, localSelectedNodes)
+    const newIds = new Set(nextSelection.map((n) => n.id))
     const oldIds = lastSelectedIds.current
 
     let changed = newIds.size !== oldIds.size
@@ -120,14 +129,20 @@ export function Rectangle({
 
     if (changed) {
       lastSelectedIds.current = newIds
-      setSelectedNodes(localSelectedNodes)
+      setSelectedNodes(nextSelection)
     }
   }
 
   function handlePointerUp(e: PointerEvent) {
     canvasRef.current?.releasePointerCapture(e.pointerId)
     startPointRef.current = null
-    if (selectedNodes.length === 1) setCurrentNodeId(selectedNodes[0].id)
+    const end = getRelativeCoordinates(e, canvasRef.current)
+    if (e.shiftKey && isClick(downRef.current, end)) {
+      const node = nodeAt(end, nodes, graph2ScreenCoords)
+      if (node) toggleNodeSelection(node, true)
+    } else if (selectedNodes.length === 1) {
+      setCurrentNodeId(selectedNodes[0].id)
+    }
     ctxRef.current?.clearRect(0, 0, width, height)
   }
 

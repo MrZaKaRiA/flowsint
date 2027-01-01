@@ -21,7 +21,7 @@ import { TypePreview } from '@/components/custom-types/type-preview'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNodesDisplaySettings } from '@/stores/node-display-settings'
 import { clearIconTypeCache } from '@/components/sketches/graph/utils/image-cache'
-import { useKeyboardShortcut } from '@/hooks/use-keyboard-shortcut'
+import { useShortcut } from '@/hooks/use-shortcut'
 import { useActionItems } from '@/hooks/use-action-items'
 
 export const Route = createFileRoute('/_auth/dashboard/custom-types/$typeId')({
@@ -207,11 +207,7 @@ function CustomTypeEditor() {
 
   const isSaving = createMutation.isPending || updateMutation.isPending
 
-  useKeyboardShortcut({
-    key: 's',
-    ctrlOrCmd: true,
-    callback: handleSave
-  })
+  useShortcut('save', handleSave)
 
   if (!isNew && isLoading) {
     return (
