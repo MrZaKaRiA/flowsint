@@ -853,7 +853,7 @@ class Neo4jGraphRepository:
         Returns:
             {
                 "nodes": [ { "id", "data" } ],
-                "edges": [ { "id", "source", "target", "label" } ]
+                "edges": [ { "id", "source", "target", "type" } ]
             }
         """
 
@@ -928,7 +928,7 @@ class Neo4jGraphRepository:
                     "id": record["rel_id"],
                     "source": source,
                     "target": target,
-                    "label": record["rel_label"],
+                    "type": record["rel_label"],
                 }
 
         return {
