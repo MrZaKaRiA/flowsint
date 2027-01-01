@@ -337,32 +337,34 @@ class IndividualToDomainsEnricher(Enricher):
         self.create_relationship(contact_individual, main_individual, "WORKS_FOR")
 
         # Process email addresses
-        if contact_individual.email_addresses:
-            for email_obj in contact_individual.email_addresses:
-                email_str = email_obj.email
-                if email_str and email_str not in processed_emails:
-                    processed_emails.add(email_str)
+        for email_obj in Email.parse_many(
+            "email", getattr(contact_individual, "email_addresses", None)
+        ):
+            email_str = email_obj.email
+            if email_str and email_str not in processed_emails:
+                processed_emails.add(email_str)
 
-                    # Create email node
-                    email_obj = Email(email=email_str)
-                    self.create_node(email_obj)
+                # Create email node
+                email_obj = Email(email=email_str)
+                self.create_node(email_obj)
 
-                    # Create relationship between individual and email
-                    self.create_relationship(contact_individual, email_obj, "HAS_EMAIL")
+                # Create relationship between individual and email
+                self.create_relationship(contact_individual, email_obj, "HAS_EMAIL")
 
         # Process phone numbers
-        if contact_individual.phone_numbers:
-            for phone_obj in contact_individual.phone_numbers:
-                phone_str = phone_obj.number
-                if phone_str and phone_str not in processed_phones:
-                    processed_phones.add(phone_str)
+        for phone_obj in Phone.parse_many(
+            "number", getattr(contact_individual, "phone_numbers", None)
+        ):
+            phone_str = phone_obj.number
+            if phone_str and phone_str not in processed_phones:
+                processed_phones.add(phone_str)
 
-                    # Create phone node
-                    phone_obj = Phone(number=phone_str)
-                    self.create_node(phone_obj)
+                # Create phone node
+                phone_obj = Phone(number=phone_str)
+                self.create_node(phone_obj)
 
-                    # Create relationship between individual and phone
-                    self.create_relationship(contact_individual, phone_obj, "HAS_PHONE")
+                # Create relationship between individual and phone
+                self.create_relationship(contact_individual, phone_obj, "HAS_PHONE")
 
         # Process physical address
         address = self.__extract_physical_address(contact)

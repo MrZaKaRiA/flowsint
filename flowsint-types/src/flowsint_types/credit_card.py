@@ -1,4 +1,4 @@
-from typing import List, Optional, Self
+from typing import Optional, Self
 
 from pydantic import Field, model_validator
 
@@ -19,53 +19,6 @@ class CreditCard(FlowsintType):
     card_type: Optional[str] = Field(
         None, description="Type of card (Visa, Mastercard, etc.)", title="Card Type"
     )
-    issuer: Optional[str] = Field(None, description="Card issuer bank", title="Issuer")
-    expiry_date: Optional[str] = Field(
-        None, description="Card expiry date", title="Expiry Date"
-    )
-    cvv: Optional[str] = Field(None, description="Card verification value", title="CVV")
-    cardholder_name: Optional[str] = Field(
-        None, description="Cardholder name", title="Cardholder Name"
-    )
-    billing_address: Optional[str] = Field(
-        None, description="Billing address", title="Billing Address"
-    )
-    credit_limit: Optional[float] = Field(
-        None, description="Credit limit", title="Credit Limit"
-    )
-    available_credit: Optional[float] = Field(
-        None, description="Available credit", title="Available Credit"
-    )
-    status: Optional[str] = Field(
-        None, description="Card status (active, suspended, etc.)", title="Status"
-    )
-    issued_date: Optional[str] = Field(
-        None, description="Card issue date", title="Issued Date"
-    )
-    is_virtual: Optional[bool] = Field(
-        None, description="Whether card is virtual", title="Is Virtual"
-    )
-    is_prepaid: Optional[bool] = Field(
-        None, description="Whether card is prepaid", title="Is Prepaid"
-    )
-    is_business: Optional[bool] = Field(
-        None, description="Whether card is business card", title="Is Business"
-    )
-    associated_accounts: Optional[List[str]] = Field(
-        None, description="Associated bank accounts", title="Associated Accounts"
-    )
-    source: Optional[str] = Field(
-        None, description="Source of card information", title="Source"
-    )
-    is_compromised: Optional[bool] = Field(
-        None, description="Whether card has been compromised", title="Is Compromised"
-    )
-    breach_source: Optional[str] = Field(
-        None, description="Source of breach if compromised", title="Breach Source"
-    )
-    last_used: Optional[str] = Field(
-        None, description="Last time card was used", title="Last Used"
-    )
 
     @model_validator(mode="after")
     def compute_label(self) -> Self:
@@ -84,7 +37,7 @@ class CreditCard(FlowsintType):
     def _luhn_check(cls, card_number: str) -> bool:
         """Validate a credit card number using the Luhn algorithm."""
 
-        def digits_of(n):
+        def digits_of(n: int | str) -> list[int]:
             return [int(d) for d in str(n)]
 
         digits = digits_of(card_number)
@@ -96,7 +49,7 @@ class CreditCard(FlowsintType):
         return checksum % 10 == 0
 
     @classmethod
-    def from_string(cls, line: str):
+    def from_string(cls, line: str) -> Self:
         """Parse a credit card from a raw string."""
         return cls(card_number=line.strip())
 

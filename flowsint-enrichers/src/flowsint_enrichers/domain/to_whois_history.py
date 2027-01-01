@@ -308,17 +308,13 @@ class DomainToWhoisHistoryEnricher(Enricher):
                         )
 
                     # Individual emails
-                    if individual.email_addresses:
-                        for email_obj in individual.email_addresses:
-                            if (
-                                email_obj.email
-                                and email_obj.email not in processed_emails
-                            ):
-                                processed_emails.add(email_obj.email)
-                                self.create_node(email_obj)
-                                self.create_relationship(
-                                    individual, email_obj, "HAS_EMAIL"
-                                )
+                    for email_obj in Email.parse_many(
+                        "email", getattr(individual, "email_addresses", None)
+                    ):
+                        if email_obj.email and email_obj.email not in processed_emails:
+                            processed_emails.add(email_obj.email)
+                            self.create_node(email_obj)
+                            self.create_relationship(individual, email_obj, "HAS_EMAIL")
 
                 # Extract location
                 location = self.__extract_location(contact)

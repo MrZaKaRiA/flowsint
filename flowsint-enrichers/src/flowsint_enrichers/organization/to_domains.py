@@ -29,9 +29,9 @@ class OrgToDomainsEnricher(Enricher):
         self,
         sketch_id: Optional[str] = None,
         scan_id: Optional[str] = None,
-        vault=None,
+        vault: Any = None,
         params: Optional[Dict[str, Any]] = None,
-    ):
+    ) -> None:
         super().__init__(
             sketch_id=sketch_id,
             scan_id=scan_id,
@@ -72,8 +72,12 @@ class OrgToDomainsEnricher(Enricher):
         """Find domains related to organizations using whoxy api."""
         domains: List[OutputType] = []
         self._extracted_data = []  # Store all extracted data for postprocess
-        self._extracted_individuals = []  # Store extracted individuals for testing
-        self._extracted_organizations = []  # Store extracted organizations for testing
+        self._extracted_individuals: list[
+            Individual
+        ] = []  # Store extracted individuals for testing
+        self._extracted_organizations: list[
+            Organization
+        ] = []  # Store extracted organizations for testing
         api_key = self.get_secret("WHOXY_API_KEY", os.getenv("WHOXY_API_KEY"))
 
         for org in data:
@@ -126,7 +130,7 @@ class OrgToDomainsEnricher(Enricher):
                 )
         return domains
 
-    def __process_contacts_during_scan(self, extracted_info: Dict[str, Any]):
+    def __process_contacts_during_scan(self, extracted_info: Dict[str, Any]) -> None:
         """Process contacts and extract individuals and organizations during scan method."""
         org_name = extracted_info["org"].name
         domain_name = extracted_info["domain"].domain
@@ -355,7 +359,7 @@ class OrgToDomainsEnricher(Enricher):
         contact_type: str,
         domain_name: str,
         org_name: str,
-    ):
+    ) -> None:
         """Extract additional non-redacted information from contact data."""
         # Extract country information
         country_name = contact.get("country_name", "")
@@ -489,32 +493,34 @@ class OrgToDomainsEnricher(Enricher):
                 self.create_relationship(individual, org_obj_ind, "WORKS_FOR")
 
             # Process email addresses
-            if individual.email_addresses:
-                for email_obj in individual.email_addresses:
-                    email_str = email_obj.email
-                    if email_str and email_str not in processed_emails:
-                        processed_emails.add(email_str)
-                        Logger.info(
-                            self.sketch_id,
-                            {"message": f"[WHOXY] Creating email node: {email_str}"},
-                        )
-                        email_obj = Email(email=email_str)
-                        self.create_node(email_obj)
-                        self.create_relationship(individual, email_obj, "HAS_EMAIL")
+            for email_obj in Email.parse_many(
+                "email", getattr(individual, "email_addresses", None)
+            ):
+                email_str = email_obj.email
+                if email_str and email_str not in processed_emails:
+                    processed_emails.add(email_str)
+                    Logger.info(
+                        self.sketch_id,
+                        {"message": f"[WHOXY] Creating email node: {email_str}"},
+                    )
+                    email_obj = Email(email=email_str)
+                    self.create_node(email_obj)
+                    self.create_relationship(individual, email_obj, "HAS_EMAIL")
 
             # Process phone numbers
-            if individual.phone_numbers:
-                for phone_obj in individual.phone_numbers:
-                    phone_str = phone_obj.number
-                    if phone_str and phone_str not in processed_phones:
-                        processed_phones.add(phone_str)
-                        Logger.info(
-                            self.sketch_id,
-                            {"message": f"[WHOXY] Creating phone node: {phone_str}"},
-                        )
-                        phone_obj = Phone(number=phone_str)
-                        self.create_node(phone_obj)
-                        self.create_relationship(individual, phone_obj, "HAS_PHONE")
+            for phone_obj in Phone.parse_many(
+                "number", getattr(individual, "phone_numbers", None)
+            ):
+                phone_str = phone_obj.number
+                if phone_str and phone_str not in processed_phones:
+                    processed_phones.add(phone_str)
+                    Logger.info(
+                        self.sketch_id,
+                        {"message": f"[WHOXY] Creating phone node: {phone_str}"},
+                    )
+                    phone_obj = Phone(number=phone_str)
+                    self.create_node(phone_obj)
+                    self.create_relationship(individual, phone_obj, "HAS_PHONE")
 
             # Process physical address from contact data
             contact_data = individual_info["contact_data"]

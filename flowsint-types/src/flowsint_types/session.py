@@ -1,4 +1,4 @@
-from typing import List, Optional, Self
+from typing import Optional, Self
 
 from pydantic import Field, model_validator
 
@@ -20,43 +20,6 @@ class Session(FlowsintType):
     service: Optional[str] = Field(
         None, description="Service or platform", title="Service"
     )
-    start_time: Optional[str] = Field(
-        None, description="Session start timestamp", title="Start Time"
-    )
-    end_time: Optional[str] = Field(
-        None, description="Session end timestamp", title="End Time"
-    )
-    duration: Optional[int] = Field(
-        None, description="Session duration in seconds", title="Duration"
-    )
-    ip_address: Optional[str] = Field(
-        None, description="IP address used for session", title="IP Address"
-    )
-    user_agent: Optional[str] = Field(
-        None, description="User agent string", title="User Agent"
-    )
-    location: Optional[str] = Field(
-        None, description="Geographic location", title="Location"
-    )
-    device_type: Optional[str] = Field(
-        None, description="Type of device used", title="Device Type"
-    )
-    browser: Optional[str] = Field(None, description="Browser used", title="Browser")
-    os: Optional[str] = Field(
-        None, description="Operating system", title="Operating System"
-    )
-    is_active: Optional[bool] = Field(
-        None, description="Whether session is currently active", title="Is Active"
-    )
-    is_suspicious: Optional[bool] = Field(
-        None, description="Whether session is suspicious", title="Is Suspicious"
-    )
-    activities: Optional[List[str]] = Field(
-        None, description="Activities performed during session", title="Activities"
-    )
-    source: Optional[str] = Field(
-        None, description="Source of session information", title="Source"
-    )
 
     @model_validator(mode="after")
     def compute_label(self) -> Self:
@@ -71,7 +34,7 @@ class Session(FlowsintType):
         return self
 
     @classmethod
-    def from_string(cls, line: str):
+    def from_string(cls, line: str) -> Self:
         """Parse a session from a raw string."""
         return cls(session_id=line.strip())
 

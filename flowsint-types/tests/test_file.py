@@ -50,9 +50,7 @@ def test_from_string_normalizes_hash_to_lowercase():
 def test_from_string_plain_filename_unchanged():
     f = File.from_string("evil.exe")
     assert f.filename == "evil.exe"
-    assert f.hash_md5 is None
-    assert f.hash_sha1 is None
-    assert f.hash_sha256 is None
+    assert not {"hash_md5", "hash_sha1", "hash_sha256"} & f.model_dump().keys()
 
 
 def test_username_no_longer_claims_hashes():
