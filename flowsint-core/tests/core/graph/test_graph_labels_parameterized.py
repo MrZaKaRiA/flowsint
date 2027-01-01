@@ -45,7 +45,9 @@ WRITES = {
 @pytest.mark.parametrize("write", WRITES.values(), ids=WRITES.keys())
 def test_client_labels_travel_as_parameters_not_query_text(write):
     connection = MagicMock()
-    connection.query.return_value = [{"id": "x", "newElementId": "x", "rel": {}}]
+    connection.query.return_value = [
+        {"id": "x", "newElementId": "x", "rel": {}, "props": {}}
+    ]
 
     write(Neo4jGraphRepository(neo4j_connection=connection))
 
