@@ -20,6 +20,8 @@ import { analysisService } from '@/api/analysis-service'
 import { type Investigation } from '@/types/investigation'
 import { type Analysis } from '@/types'
 import { Skeleton } from './ui/skeleton'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ShortcutBadge } from '@/components/ui/shortcut-badge'
 import { formatShortcut } from '@/lib/shortcuts'
 
 // Skeleton component for command palette loading
@@ -117,16 +119,18 @@ export function Command({ trigger = 'field' }: { trigger?: 'field' | 'icon' | 'n
   return (
     <>
       {trigger === 'icon' && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          onClick={() => setOpen(true)}
-          title={`Search (${formatShortcut('commandPalette')})`}
-        >
-          <Search className="size-4 opacity-70" />
-          <span className="sr-only">Search Flowsint</span>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-7" onClick={() => setOpen(true)}>
+              <Search className="size-4 opacity-70" />
+              <span className="sr-only">Search Flowsint</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            Search
+            <ShortcutBadge id="commandPalette" />
+          </TooltipContent>
+        </Tooltip>
       )}
       {trigger === 'field' && (
         <Button

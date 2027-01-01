@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ShortcutBadge } from '@/components/ui/shortcut-badge'
+import type { ShortcutId } from '@/lib/shortcuts'
 import { useConfirm } from '@/components/use-confirm-dialog'
 import { cn } from '@/lib/utils'
 import { useGraphControls } from '@/stores/graph-controls-store'
@@ -39,7 +41,8 @@ export const ToolbarButton = memo(function ToolbarButton({
   disabled = false,
   badge = null,
   toggled = false,
-  showLabel = false
+  showLabel = false,
+  shortcut
 }: {
   icon: React.ReactNode
   tooltip: string | React.ReactNode
@@ -48,6 +51,7 @@ export const ToolbarButton = memo(function ToolbarButton({
   badge?: number | null
   toggled?: boolean | null
   showLabel?: boolean
+  shortcut?: ShortcutId
 }) {
   return (
     <Tooltip>
@@ -74,7 +78,10 @@ export const ToolbarButton = memo(function ToolbarButton({
           </Button>
         </div>
       </TooltipTrigger>
-      <TooltipContent side="right">{tooltip}</TooltipContent>
+      <TooltipContent side="right">
+        {tooltip}
+        {shortcut && <ShortcutBadge id={shortcut} />}
+      </TooltipContent>
     </Tooltip>
   )
 })
@@ -194,6 +201,7 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
           <ToolbarButton
             icon={<Maximize className="h-4 w-4 opacity-70" />}
             tooltip="Fit to View"
+            shortcut="fitView"
             onClick={zoomToFit}
             disabled={(view !== 'graph' && view !== 'map') || isSelectorModeActive}
           />
@@ -229,7 +237,10 @@ export const Toolbar = memo(function Toolbar({ isLoading }: { isLoading: boolean
                   )}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="right">Select (hold S)</TooltipContent>
+              <TooltipContent side="right">
+                Hold to select
+                <ShortcutBadge id="selectMode" />
+              </TooltipContent>
             </Tooltip>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
