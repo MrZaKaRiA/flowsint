@@ -12,7 +12,7 @@ import { memo, useState, useEffect, useLayoutEffect, useCallback, useRef } from 
 import { cn } from '@/lib/utils'
 import { FieldType, FormField, findActionItemByKey } from '@/lib/action-items'
 import { Link2, MousePointer, ArrowDownLeft, X } from 'lucide-react'
-import LaunchFlow from '../launch-enricher'
+import { EnrichButton } from '../enrich-button'
 import NodeActions from '../graph/node/actions/node-actions'
 import { useParams } from '@tanstack/react-router'
 import { usePermissions } from '@/hooks/use-can'
@@ -515,9 +515,7 @@ const DetailsPanel = memo(() => {
       {/* Enrich CTA */}
       {canEdit && (
         <div className="shrink-0 px-3 pb-3">
-          <LaunchFlow values={[node.id]} type={node.nodeType}>
-            <Button size="sm">Enrich</Button>
-          </LaunchFlow>
+          <EnrichButton values={[node.id]} type={node.nodeType} />
         </div>
       )}
 
@@ -609,7 +607,7 @@ const DetailsPanel = memo(() => {
           </div>
         </CollapsibleSection>
 
-        <CollapsibleSection label="Relations" count={relations.length}>
+        <CollapsibleSection label="Relations" count={relations.length} defaultOpen>
           <div className="max-h-80 overflow-y-auto p-3">
             <Relationships
               sketchId={sketchId as string}
