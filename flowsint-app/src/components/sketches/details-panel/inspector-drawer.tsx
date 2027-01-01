@@ -35,6 +35,7 @@ export function InspectorDrawer() {
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
+          data-inspector
           onInteractOutside={(e) => e.preventDefault()}
           onOpenAutoFocus={(e) => e.preventDefault()}
           className="fixed top-[17px] right-[17px] bottom-[41px] z-50 flex w-96 flex-col overflow-hidden rounded-2xl border border-foreground/15 bg-card outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-right"

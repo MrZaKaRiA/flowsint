@@ -15,7 +15,7 @@ function useLatest<T>(value: T) {
   return ref
 }
 
-export function useShortcut(id: ShortcutId, handler: () => void) {
+export function useShortcut(id: ShortcutId, handler: (event: KeyboardEvent) => void) {
   const latest = useLatest(handler)
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function useShortcut(id: ShortcutId, handler: () => void) {
       window,
       bind(shortcut.keys, (event) => {
         event.preventDefault()
-        latest.current()
+        latest.current(event)
       }),
       'inInputs' in shortcut ? { ignore: allowInInputs } : undefined
     )

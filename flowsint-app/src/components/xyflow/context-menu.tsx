@@ -141,6 +141,7 @@ export default function ContextMenu({
   return (
     <div
       ref={menuRef}
+      data-context-menu
       style={dynamicStyles}
       className="bg-background/90 backdrop-blur-sm border border-border flex flex-col rounded-lg shadow-lg absolute z-50"
       onClick={handleMenuClick}

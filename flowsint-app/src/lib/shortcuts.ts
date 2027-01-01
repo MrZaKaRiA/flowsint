@@ -59,6 +59,12 @@ export const SHORTCUTS = {
     description: 'Fit to view',
     category: 'Graph'
   },
+  clearSelection: {
+    keys: ['Escape'],
+    label: { mac: 'Esc', other: 'Esc' },
+    description: 'Clear the selection',
+    category: 'Graph'
+  },
   selectAll: {
     keys: ['$mod+a'],
     label: { mac: '⌘A', other: 'Ctrl A' },
