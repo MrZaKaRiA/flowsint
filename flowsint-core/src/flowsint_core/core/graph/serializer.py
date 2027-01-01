@@ -12,7 +12,7 @@ from pydantic import BaseModel, ValidationError
 from flowsint_core.utils import flatten, unflatten
 from flowsint_types import FlowsintType
 
-from .types import GraphEdge, GraphNode, NodeMetadata
+from .types import RESERVED_EDGE_KEYS, GraphEdge, GraphNode, NodeMetadata
 
 # Callable that resolves a type name to a FlowsintType subclass (or None).
 TypeResolver = Callable[[str], Optional[Type[FlowsintType]]]
@@ -188,6 +188,11 @@ class GraphSerializer:
             source=str(edge_dict.get("source")),
             target=str(edge_dict.get("target")),
             label=str(edge_dict.get("type")),
+            properties={
+                key: value
+                for key, value in (edge_dict.get("data") or {}).items()
+                if key not in RESERVED_EDGE_KEYS
+            },
         )
 
     @staticmethod

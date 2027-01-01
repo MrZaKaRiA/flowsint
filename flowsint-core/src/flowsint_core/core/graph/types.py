@@ -53,6 +53,25 @@ class GraphEdge(BaseModel):
     type: Optional[str] = None
     weight: Optional[float] = None
     confidence_level: Optional[Union[float, str]] = None
+    properties: Dict[str, Any] = Field(default_factory=dict)
+
+
+# Relationship properties written by the app itself, never editable by the user
+RESERVED_EDGE_KEYS = frozenset(
+    {
+        "sketch_id",
+        "created_at",
+        "deleted_at",
+        "label",
+        "rel_label",
+        "from_type",
+        "from_label",
+        "to_type",
+        "to_label",
+        "from_element_id",
+        "to_element_id",
+    }
+)
 
 
 class GraphData(BaseModel):
