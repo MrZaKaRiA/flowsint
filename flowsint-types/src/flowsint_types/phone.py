@@ -78,7 +78,7 @@ class Phone(FlowsintType):
         return self
 
     @classmethod
-    def from_string(cls, line: str):
+    def from_string(cls, line: str) -> Self:
         """Parse a phone number from a raw string."""
         return cls(number=line.strip())
 
@@ -86,7 +86,8 @@ class Phone(FlowsintType):
     def detect(cls, line: str) -> bool:
         """Detect if a line of text contains a phone number."""
         line = line.strip()
-        if not line:
+        # Cheap rejection: parsing every region is slow on large imports.
+        if len(line) > 50 or not any(c.isdigit() for c in line):
             return False
         # 1) Avoid IP v4 / v6
         try:

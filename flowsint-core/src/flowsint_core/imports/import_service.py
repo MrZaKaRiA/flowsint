@@ -20,7 +20,7 @@ class EntityMapping:
 
     id: str
     entity_type: str
-    nodeLabel: str
+    nodeLabel: Optional[str]
     data: Dict[str, Any]
     include: bool = True
     node_id: Optional[str] = None

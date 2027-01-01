@@ -96,7 +96,7 @@ class EntityMappingInput(BaseModel):
     id: str
     entity_type: str
     include: bool = True
-    nodeLabel: str
+    nodeLabel: Optional[str] = None
     node_id: Optional[str] = None
     data: Dict[str, Any]
 

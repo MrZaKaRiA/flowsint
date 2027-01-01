@@ -48,6 +48,14 @@ def test_editor_can_import(client, db_session, import_service):
     import_service.execute_import.assert_called_once()
 
 
+def test_mapping_without_a_label_is_accepted(client, db_session, import_service):
+    mapping = {"id": "1", "entity_type": "Phrase", "data": {"text": "hello"}}
+
+    res = _import(client, db_session, (Role.EDITOR,), {"nodes": [mapping], "edges": []})
+
+    assert res.status_code == 200
+
+
 def test_mappings_over_one_megabyte_are_accepted(client, db_session, import_service):
     payload = {"nodes": [], "edges": [], "padding": "x" * 2_000_000}
 
