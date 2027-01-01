@@ -59,7 +59,11 @@ const GraphPageContent = () => {
   }, [refetch, setActions, id, data])
 
   if (type === 'graph') {
-    return <GraphPanel isLoading={isLoading} isRefetching={isRefetching} graphData={data} />
+    // One graph instance per sketch: react-force-graph does not survive having its effects
+    // replayed, which StrictMode does when a loader suspends the same tree.
+    return (
+      <GraphPanel key={id} isLoading={isLoading} isRefetching={isRefetching} graphData={data} />
+    )
   }
 
   if (type === 'analysis') {

@@ -84,20 +84,29 @@ interface AvatarGroupProps {
   size?: AvatarSize
   max?: number
   className?: string
+  /** something overlaps the last avatar from outside the group */
+  cutLast?: boolean
 }
 
-function AvatarGroup({ users, size = 'sm', max, className }: AvatarGroupProps) {
+// A hole where the next circle overlaps, so the real background shows through the gap,
+// whatever it is. 0.375rem is the -space-x-1.5 overlap.
+const CUT_BETWEEN =
+  '*:not-last:[mask-image:radial-gradient(56%_56%_at_calc(150%-0.375rem)_50%,transparent_calc(100%-0.5px),#000_100%)]'
+const CUT_ALL =
+  '*:[mask-image:radial-gradient(56%_56%_at_calc(150%-0.375rem)_50%,transparent_calc(100%-0.5px),#000_100%)]'
+
+function AvatarGroup({ users, size = 'sm', max, className, cutLast }: AvatarGroupProps) {
   const visible = max != null ? users.slice(0, max) : users
   const overflow = max != null ? users.length - max : 0
   const s = SIZES[size]
 
   return (
-    <div className={cn('flex -space-x-1.5', className)}>
+    <div className={cn('flex -space-x-1.5', cutLast ? CUT_ALL : CUT_BETWEEN, className)}>
       {visible.map((user, i) => (
         <Tooltip key={user?.id ?? i}>
           <TooltipTrigger asChild>
             <div>
-              <UserAvatar user={user} size={size} className="border border-background" />
+              <UserAvatar user={user} size={size} />
             </div>
           </TooltipTrigger>
           <TooltipContent>{getDisplayName(user)}</TooltipContent>
@@ -108,7 +117,7 @@ function AvatarGroup({ users, size = 'sm', max, className }: AvatarGroupProps) {
           className={cn(
             s.root,
             s.text,
-            'relative flex shrink-0 items-center justify-center rounded-full border border-background bg-muted font-medium text-muted-foreground'
+            'relative flex shrink-0 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground'
           )}
         >
           +{overflow}
