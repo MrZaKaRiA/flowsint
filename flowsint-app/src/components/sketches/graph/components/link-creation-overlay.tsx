@@ -172,7 +172,6 @@ export function LinkCreationCanvas({
       width={width}
       height={height}
       className="tool-overlay"
-      style={{ cursor: 'crosshair' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

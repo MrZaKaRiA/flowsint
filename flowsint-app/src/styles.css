@@ -947,6 +947,7 @@ body {
 }
 
 .tool-overlay {
+  cursor: crosshair;
   pointer-events: auto;
   position: absolute;
   top: 0;
