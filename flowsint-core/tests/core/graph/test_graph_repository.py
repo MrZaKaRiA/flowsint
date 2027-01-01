@@ -685,7 +685,10 @@ class TestMergeNodes:
         mock_connection = MagicMock()
         mock_connection.query.side_effect = [
             [{"newElementId": "new-elem-1"}],  # Create query
-            None,  # Copy relationships
+            [{"props": {}}],  # Read the merged nodes
+            None,  # Fill the kept node
+            None,  # Move incoming relationships
+            None,  # Move outgoing relationships
             None,  # Delete old nodes
         ]
         repo = Neo4jGraphRepository(neo4j_connection=mock_connection)
@@ -703,7 +706,10 @@ class TestMergeNodes:
         mock_connection = MagicMock()
         mock_connection.query.side_effect = [
             [{"newElementId": "old-1"}],  # Update existing
-            None,  # Copy relationships
+            [{"props": {}}],  # Read the merged nodes
+            None,  # Fill the kept node
+            None,  # Move incoming relationships
+            None,  # Move outgoing relationships
             None,  # Delete old nodes
         ]
         repo = Neo4jGraphRepository(neo4j_connection=mock_connection)

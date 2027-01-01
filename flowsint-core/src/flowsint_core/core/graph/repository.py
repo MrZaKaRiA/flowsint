@@ -728,6 +728,66 @@ class Neo4jGraphRepository:
 
         return result
 
+    def _fill_merged_node(
+        self, target_id: str, other_ids: List[str], sketch_id: str
+    ) -> None:
+        """Fill the empty properties of the kept node from the merged ones."""
+        rows = self._connection.query(
+            """
+            UNWIND $ids AS id
+            MATCH (n)
+            WHERE elementId(n) = id AND n.sketch_id = $sketch_id AND n.deleted_at IS NULL
+            RETURN properties(n) AS props
+            """,
+            {"ids": [target_id, *other_ids], "sketch_id": sketch_id},
+        )
+        if not rows:
+            return
+        kept = rows[0]["props"]
+        fill: Dict[str, Any] = {}
+        for row in rows[1:]:
+            for key, value in row["props"].items():
+                if key in ("sketch_id", "created_at", "deleted_at"):
+                    continue
+                if kept.get(key) in (None, "", []) and value not in (None, "", []):
+                    fill.setdefault(key, value)
+        self._connection.query(
+            "MATCH (n) WHERE elementId(n) = $id SET n += $fill",
+            {"id": target_id, "fill": fill},
+        )
+
+    def _move_relationships(
+        self, target_id: str, other_ids: List[str], sketch_id: str
+    ) -> None:
+        """Copy the merged nodes' relationships to the kept node, keeping their type."""
+        # A relationship already on the kept node wins over the copy.
+        # Links between merged nodes are dropped.
+        for match, copy in (
+            ("(x)-[r]->(old)", "(x)-[copy:$(type) {sketch_id: $sketch_id}]->(new)"),
+            ("(old)-[r]->(x)", "(new)-[copy:$(type) {sketch_id: $sketch_id}]->(x)"),
+        ):
+            self._connection.query(
+                f"""
+                MATCH (new) WHERE elementId(new) = $target_id
+                UNWIND $other_ids AS old_id
+                MATCH {match}
+                WHERE elementId(old) = old_id AND old.sketch_id = $sketch_id
+                    AND old.deleted_at IS NULL AND r.deleted_at IS NULL
+                    AND x.deleted_at IS NULL AND elementId(x) <> $target_id
+                    AND NOT elementId(x) IN $other_ids
+                WITH new, x, type(r) AS type, properties(r) AS props
+                MERGE {copy}
+                ON CREATE SET copy = props
+                WITH copy, props WHERE copy.deleted_at IS NOT NULL
+                SET copy = props, copy.deleted_at = null
+                """,
+                {
+                    "target_id": target_id,
+                    "other_ids": other_ids,
+                    "sketch_id": sketch_id,
+                },
+            )
+
     def merge_nodes(
         self,
         old_node_ids: List[str],
@@ -781,47 +841,9 @@ class Neo4jGraphRepository:
 
         new_node_element_id: str = result[0]["newElementId"]
 
-        copy_relationships_query = """
-        MATCH (new) WHERE elementId(new) = $newElementId
-
-        UNWIND $oldNodeIds AS oldNodeId
-                MATCH (old) WHERE elementId(old) = oldNodeId AND old.sketch_id = $sketch_id AND old.deleted_at IS NULL
-
-        WITH new, collect(old) as oldNodes
-        UNWIND oldNodes as old
-        MATCH (src)-[r]->(old)
-                WHERE elementId(src) NOT IN $oldNodeIds
-                    AND elementId(src) <> $newElementId
-                    AND src.deleted_at IS NULL
-                    AND r.deleted_at IS NULL
-        WITH new, src, type(r) as relType, properties(r) as relProps, r
-        MERGE (src)-[newRel:RELATED_TO {sketch_id: $sketch_id}]->(new)
-        SET newRel = relProps
-                SET newRel.deleted_at = null
-
-        WITH new, $oldNodeIds as oldNodeIds
-        UNWIND oldNodeIds AS oldNodeId
-                MATCH (old) WHERE elementId(old) = oldNodeId AND old.sketch_id = $sketch_id AND old.deleted_at IS NULL
-
-        MATCH (old)-[r]->(dst)
-                WHERE elementId(dst) NOT IN oldNodeIds
-                    AND elementId(dst) <> $newElementId
-                    AND dst.deleted_at IS NULL
-                    AND r.deleted_at IS NULL
-        WITH new, dst, type(r) as relType, properties(r) as relProps
-        MERGE (new)-[newRel:RELATED_TO {sketch_id: $sketch_id}]->(dst)
-        SET newRel = relProps
-                SET newRel.deleted_at = null
-        """
-
-        self._connection.query(
-            copy_relationships_query,
-            {
-                "newElementId": new_node_element_id,
-                "oldNodeIds": old_node_ids,
-                "sketch_id": sketch_id,
-            },
-        )
+        others = [nid for nid in old_node_ids if nid != new_node_element_id]
+        self._fill_merged_node(new_node_element_id, others, sketch_id)
+        self._move_relationships(new_node_element_id, others, sketch_id)
 
         nodes_to_delete = [nid for nid in old_node_ids if nid != new_node_element_id]
         if nodes_to_delete:
