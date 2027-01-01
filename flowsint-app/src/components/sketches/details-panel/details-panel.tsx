@@ -606,21 +606,6 @@ const DetailsPanel = memo(() => {
           {canEdit && <AddProperty key={node.id} onAdd={addProperty} />}
         </CollapsibleSection>
 
-        <CollapsibleSection label="Notes">
-          <div className="min-h-[120px]">
-            <MinimalTiptapEditor
-              value={formData.notes}
-              onChange={canEdit ? handleNotesChange : undefined}
-              output="html"
-              placeholder={canEdit ? 'Write something...' : ''}
-              showToolbar={false}
-              editorContentClassName="px-3 py-3 !max-w-none prose-sm"
-              immediatelyRender={false}
-              editable={canEdit}
-            />
-          </div>
-        </CollapsibleSection>
-
         <CollapsibleSection label="Neighbors" count={neighborCount} defaultOpen>
           <div className="-my-1.5 h-80 overflow-hidden">
             <NeighborsGraph
@@ -713,6 +698,21 @@ const DetailsPanel = memo(() => {
             </PropertyRow>
           </CollapsibleSection>
         )}
+
+        <CollapsibleSection label="Notes">
+          <div className="min-h-[120px]">
+            <MinimalTiptapEditor
+              value={formData.notes}
+              onChange={canEdit ? handleNotesChange : undefined}
+              output="html"
+              placeholder={canEdit ? 'Write something...' : ''}
+              showToolbar={false}
+              editorContentClassName="px-3 py-3 !max-w-none prose-sm"
+              immediatelyRender={false}
+              editable={canEdit}
+            />
+          </div>
+        </CollapsibleSection>
 
         {metadataFields.length > 0 && (
           <CollapsibleSection label="Metadata">
