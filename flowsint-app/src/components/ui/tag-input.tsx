@@ -119,7 +119,7 @@ export function TagInput({
       <div
         className={cn(
           'border-input bg-background flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors',
-          'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
+          'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-1',
           disabled && 'cursor-not-allowed opacity-50',
           className
         )}
