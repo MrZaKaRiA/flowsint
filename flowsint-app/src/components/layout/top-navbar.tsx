@@ -19,6 +19,7 @@ import { exportToPNG } from '../sketches/graph/utils/export-to-png'
 import { toast } from 'sonner'
 import { useShortcut } from '@/hooks/use-shortcut'
 import { usePermissions } from '@/hooks/use-can'
+import { formatShortcut } from '@/lib/shortcuts'
 
 export function InvestigationMenu({
   investigationId,
@@ -97,11 +98,11 @@ export function InvestigationMenu({
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={toggleSettingsModal}>
             General
-            <DropdownMenuShortcut>⌘G</DropdownMenuShortcut>
+            <DropdownMenuShortcut>{formatShortcut('graphSettings')}</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={toggleKeyboardShortcutsModal}>
             Keyboard shortcuts
-            <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+            <DropdownMenuShortcut>{formatShortcut('shortcutsHelp')}</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

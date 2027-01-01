@@ -81,6 +81,19 @@ export const SHORTCUTS = {
 
 export type ShortcutId = keyof typeof SHORTCUTS
 
+/** Mouse gestures listed in the help dialog, not bound through tinykeys */
+export const MOUSE_GESTURES: {
+  key: string
+  description: string
+  category: Shortcut['category']
+}[] = [
+  {
+    key: 'Shift + click',
+    description: 'Add or remove a node from the selection',
+    category: 'Graph'
+  }
+]
+
 export function formatShortcut(id: ShortcutId): string {
   return SHORTCUTS[id].keys
     .map((key) =>

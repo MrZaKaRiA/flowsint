@@ -34,6 +34,7 @@ import { PanelLeftIcon } from '../icons/panel-left'
 import NewSketch from './new-sketch'
 import { SaveStatusIndicator } from './save-status-indicator'
 import { FLOAT_CLASS } from './float'
+import { formatShortcut } from '@/lib/shortcuts'
 
 const VIEWS = [
   { value: 'graph', icon: NetworkIcon, label: 'Graph' },
@@ -93,7 +94,7 @@ export const SketchBar = memo(() => {
           className="size-7 aria-pressed:bg-foreground/10"
           onClick={togglePanel}
           aria-pressed={isOpenPanel}
-          title="Toggle entities (⌘B)"
+          title={`Toggle entities (${formatShortcut('togglePanel')})`}
         >
           <PanelLeftIcon className="size-5" />
           <span className="sr-only">Toggle entities</span>

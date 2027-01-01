@@ -5,7 +5,7 @@ import { useLayoutStore } from '@/stores/layout-store'
 import { useGraphSettingsStore } from '@/stores/graph-settings-store'
 import { useParams } from '@tanstack/react-router'
 import { memo } from 'react'
-import { isMac } from '@/lib/utils'
+import { formatShortcut, type ShortcutId } from '@/lib/shortcuts'
 import { useQuery } from '@tanstack/react-query'
 import { scanService } from '@/api/scan-service'
 import { CONFIG } from '@/config'
@@ -13,13 +13,8 @@ import { CONFIG } from '@/config'
 const ITEM_CLASS =
   'h-6 gap-1.5 px-2 text-xs font-normal aria-pressed:bg-foreground/10 aria-pressed:text-foreground'
 
-function Shortcut({ letter }: { letter: string }) {
-  return (
-    <span className="text-[.7rem] opacity-60">
-      {isMac ? '⌘' : 'ctrl '}
-      {letter}
-    </span>
-  )
+function Shortcut({ id }: { id: ShortcutId }) {
+  return <span className="text-[.7rem] opacity-60">{formatShortcut(id)}</span>
 }
 
 export const StatusBar = memo(() => {
@@ -54,7 +49,7 @@ export const StatusBar = memo(() => {
             aria-pressed={isOpenConsole}
           >
             <Terminal className="size-3.5" strokeWidth={1.5} />
-            Console <Shortcut letter="D" />
+            Console <Shortcut id="toggleConsole" />
           </Button>
           {CONFIG.SCANS_LIST_FEATURE_FLAG && (
             <Button variant="ghost" size="sm" className={ITEM_CLASS} onClick={toggleConsole}>
@@ -79,7 +74,7 @@ export const StatusBar = memo(() => {
           aria-pressed={isOpenAnalysis}
         >
           <ICONS.notes className="size-3.5" strokeWidth={1.5} />
-          Notes <Shortcut letter="L" />
+          Notes <Shortcut id="toggleAnalysis" />
         </Button>
       )}
       {hasAssistant && (

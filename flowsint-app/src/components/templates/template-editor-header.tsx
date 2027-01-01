@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { formatShortcut } from '@/lib/shortcuts'
 
 interface TemplateEditorHeaderProps {
   isEditMode: boolean
@@ -202,7 +203,7 @@ export function TemplateEditorHeader({
           </TooltipTrigger>
           <TooltipContent>
             <span className="flex items-center gap-1.5">
-              <Keyboard className="h-3 w-3" /> ⌘S
+              <Keyboard className="h-3 w-3" /> {formatShortcut('save')}
             </span>
           </TooltipContent>
         </Tooltip>

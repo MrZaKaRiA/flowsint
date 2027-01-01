@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { SHORTCUTS, formatShortcut, type ShortcutId } from '@/lib/shortcuts'
+import { SHORTCUTS, MOUSE_GESTURES, formatShortcut, type ShortcutId } from '@/lib/shortcuts'
 import {
   Sheet,
   SheetClose,
@@ -798,11 +798,7 @@ export function KeyboardShortcuts() {
     description: shortcut.description,
     category: shortcut.category
   }))
-  rows.push({
-    key: 'Shift + click',
-    description: 'Add or remove a node from the selection',
-    category: 'Graph'
-  })
+  rows.push(...MOUSE_GESTURES)
   const shortcuts = [...new Set(rows.map((row) => row.category))].map((category) => ({
     category,
     items: rows.filter((row) => row.category === category)
