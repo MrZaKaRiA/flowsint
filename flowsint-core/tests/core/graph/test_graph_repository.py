@@ -278,9 +278,9 @@ class TestBatchOperations:
 class TestBatchCreateNodes:
     def test_batch_create_nodes_success(self):
         mock_connection = MagicMock()
+        # Neo4j may return rows in any order; ids must follow the input order.
         mock_connection.execute_batch.return_value = [
-            [{"id": "id-1"}],
-            [{"id": "id-2"}],
+            [{"idx": 1, "id": "id-2"}, {"idx": 0, "id": "id-1"}]
         ]
         repo = Neo4jGraphRepository(neo4j_connection=mock_connection)
 
@@ -325,6 +325,21 @@ class TestBatchCreateNodes:
 
         assert result["nodes_created"] == 0
         assert "Batch execution failed" in result["errors"][0]
+
+
+@pytest.mark.parametrize(
+    "node_type, label",
+    [("domain", "(n:`domain` "), ("x`) DETACH DELETE n //", "(n:$($node_type) ")],
+    ids=["safe_name_is_static", "unsafe_name_stays_a_parameter"],
+)
+def test_batch_node_label_is_only_inlined_when_safe(node_type, label):
+    connection = MagicMock()
+    Neo4jGraphRepository(neo4j_connection=connection).batch_create_nodes(
+        [{"nodeLabel": "a", "nodeType": node_type}], "s"
+    )
+    [(query, params)] = connection.execute_batch.call_args.args[0]
+    assert label in query
+    assert params["node_type"] == node_type
 
 
 class TestBatchCreateEdges:
@@ -928,9 +943,10 @@ def test_batch_edge_endpoints_are_bound_to_the_sketch():
         [{"from_element_id": "4:d:1", "to_element_id": "4:d:2"}], "s"
     )
     [(query, params)] = connection.execute_batch.call_args.args[0]
-    assert "from.sketch_id = $sketch_id_0" in query
-    assert "to.sketch_id = $sketch_id_0" in query
-    assert params["sketch_id_0"] == "s"
+    assert "from.sketch_id = $sketch_id" in query
+    assert "to.sketch_id = $sketch_id" in query
+    assert params["sketch_id"] == "s"
+    assert params["rows"][0]["sketch_id"] == "s"
 
 
 SKETCH_OVERRIDE = {"sketch_id": "other-sketch", "nodeLabel": "x"}

@@ -2,7 +2,7 @@ import json
 from typing import Dict, List, Optional
 
 from flowsint_core.core.graph.serializer import TypeResolver
-from flowsint_types import Individual
+from flowsint_types import Individual, Phrase
 
 from ..types import Edge, Entity, EntityPreview, FileParseResult
 from ..utils import create_entity_preview
@@ -52,13 +52,15 @@ def parse_json(
                     entities[node.detected_type] = Entity(
                         type=node.detected_type, results=[node]
                     )
+        # Reversed so the first node wins when an id is repeated.
+        nodes_by_id = {node.node_id: node for node in reversed(nodes)}
         edges_to_insert = []
         for edge in edges:
             label = edge.get("label", "IS_RELATED_TO")
             from_id = edge.get("source")
             to_id = edge.get("target")
-            from_obj = next((node for node in nodes if node.node_id == from_id), None)
-            to_obj = next((node for node in nodes if node.node_id == to_id), None)
+            from_obj = nodes_by_id.get(from_id)
+            to_obj = nodes_by_id.get(to_id)
             if from_obj and to_obj:
                 edges_to_insert.append(
                     Edge(
@@ -112,6 +114,7 @@ def _parse_node(
     )
     if label is None:
         return None
+    label = str(label)
     if not type:
         return create_entity_preview(label)
     # Try to resolve the type via the registry service
@@ -126,11 +129,15 @@ def _parse_node(
         # Type not recognized, fall back to generic
         return create_entity_preview(label)
 
-    if hasattr(DetectedType, "from_string"):
-        node = DetectedType.from_string(label)
-    else:
-        # Default to Individual node type
-        node = Individual.from_string(label)
+    try:
+        if hasattr(DetectedType, "from_string"):
+            node = DetectedType.from_string(label)
+        else:
+            # Default to Individual node type
+            node = Individual.from_string(label)
+    except Exception:
+        # Don't guess another type for a value its declared type rejects.
+        return EntityPreview(obj=Phrase.from_string(label), detected_type="Phrase")
 
     detected_type = DetectedType.__name__
     return EntityPreview(obj=node, detected_type=detected_type)

@@ -5,11 +5,18 @@ This module provides a repository pattern implementation for Neo4j,
 handling raw GraphDict object and operations with batching support.
 """
 
+import logging
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from .connection import Neo4jConnection
 from .types import GraphDict
+
+logger = logging.getLogger(__name__)
+
+# Names safe to write into a query. Neo4j can't use an index on a dynamic label.
+_SAFE_LABEL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
 
 class Neo4jGraphRepository:
@@ -217,33 +224,49 @@ class Neo4jGraphRepository:
         if not nodes:
             return {"nodes_created": 0, "node_ids": [], "errors": []}
 
-        # Build all queries
-        batch_operations = []
-        errors = []
-
+        # One UNWIND query per node type
+        rows_by_type: Dict[str, List[Dict[str, Any]]] = {}
         for idx, node_obj in enumerate(nodes):
-            try:
-                query, params = self._build_node_query(
-                    node_obj=node_obj, sketch_id=sketch_id
-                )
-                batch_operations.append((query, params))
-            except Exception as e:
-                errors.append(f"Node {idx}: {str(e)}")
+            rows_by_type.setdefault(str(node_obj.get("nodeType") or ""), []).append(
+                {
+                    "idx": idx,
+                    "node_label": node_obj.get("nodeLabel"),
+                    "props": node_obj,
+                }
+            )
 
-        # Execute batch
-        if not batch_operations:
-            return {"nodes_created": 0, "node_ids": [], "errors": errors}
+        errors: List[str] = []
+        created_at = datetime.now(timezone.utc).isoformat()
+        batch_operations = []
+        for node_type, rows in rows_by_type.items():
+            label = "$($node_type)"
+            if _SAFE_LABEL.match(node_type):
+                label = f"`{node_type}`"
+                self._ensure_node_index(label)
+            query = f"""
+            UNWIND $rows AS row
+            MERGE (n:{label} {{ nodeLabel: row.node_label, sketch_id: $sketch_id }})
+            ON CREATE SET n.created_at = $created_at
+            SET n += row.props, n.sketch_id = $sketch_id
+            SET n.deleted_at = null
+            RETURN row.idx AS idx, elementId(n) AS id
+            """
+            params = {
+                "rows": rows,
+                "node_type": node_type,
+                "sketch_id": sketch_id,
+                "created_at": created_at,
+            }
+            batch_operations.append((query, params))
 
         try:
             # Execute all operations in a single transaction
             results = self._connection.execute_batch(batch_operations)
-
-            # Extract node IDs from results
-            node_ids = []
-            if results:
-                for result in results:
-                    if result and len(result) > 0 and "id" in result[0]:
-                        node_ids.append(result[0]["id"])
+            created = sorted(
+                (row for result in results for row in result),
+                key=lambda row: row["idx"],
+            )
+            node_ids = [row["id"] for row in created]
 
             return {
                 "nodes_created": len(node_ids),
@@ -253,6 +276,17 @@ class Neo4jGraphRepository:
         except Exception as e:
             errors.append(f"Batch execution failed: {str(e)}")
             return {"nodes_created": 0, "node_ids": [], "errors": errors}
+
+    def _ensure_node_index(self, label: str) -> None:
+        """Index the MERGE key, or every write scans all nodes of that type."""
+        try:
+            self._connection.execute_write(
+                f"CREATE INDEX IF NOT EXISTS FOR (n:{label}) ON (n.sketch_id, n.nodeLabel)"
+            )
+            self._connection.execute_write("CALL db.awaitIndexes(30)")
+        except Exception as e:
+            # The write still works without it, only slower.
+            logger.warning(f"Could not create the index on {label}: {e}")
 
     def batch_create_edges(
         self,
@@ -336,49 +370,33 @@ class Neo4jGraphRepository:
         if not edges:
             return {"edges_created": 0, "errors": []}
 
-        # Build all queries
-        batch_operations = []
+        # One UNWIND query per relationship type: a distinct query text per edge
+        # would make Neo4j plan every one of them again.
+        rows_by_shape: Dict[Tuple[str, Tuple[str, ...]], List[Dict[str, Any]]] = {}
         errors = []
 
         for idx, edge in enumerate(edges):
-            try:
-                from_element_id = edge.get("from_element_id")
-                to_element_id = edge.get("to_element_id")
-                rel_label = edge.get("rel_label") or "RELATED_TO"
-
-                if not from_element_id or not to_element_id:
-                    errors.append(
-                        f"Edge {idx}: Missing required fields (from_element_id or to_element_id)"
-                    )
-                    continue
-
-                edge["sketch_id"] = sketch_id
-
-                # Build relationship properties string
-                props_str = ", ".join([f"{k}: ${k}_{idx}" for k in edge.keys()])
-                rel_props = (
-                    f"{{{props_str}}}" if props_str else "{sketch_id: $sketch_id}"
+            if not edge.get("from_element_id") or not edge.get("to_element_id"):
+                errors.append(
+                    f"Edge {idx}: Missing required fields (from_element_id or to_element_id)"
                 )
+                continue
 
-                query = f"""
-                MATCH (from) WHERE elementId(from) = $from_id_{idx} AND from.sketch_id = $sketch_id_{idx}
-                MATCH (to) WHERE elementId(to) = $to_id_{idx} AND to.sketch_id = $sketch_id_{idx}
-                MERGE (from)-[r:$($rel_type_{idx}) {rel_props}]->(to)
-                """
+            row = {**edge, "sketch_id": sketch_id}
+            shape = (edge.get("rel_label") or "RELATED_TO", tuple(row))
+            rows_by_shape.setdefault(shape, []).append(row)
 
-                # Build params with unique keys for batch execution
-                params = {
-                    f"from_id_{idx}": from_element_id,
-                    f"to_id_{idx}": to_element_id,
-                    f"rel_type_{idx}": rel_label,
-                }
-                # Add serialized properties with index suffix
-                for k, v in edge.items():
-                    params[f"{k}_{idx}"] = v
-
-                batch_operations.append((query, params))
-            except Exception as e:
-                errors.append(f"Edge {idx}: {str(e)}")
+        batch_operations = []
+        for (rel_type, keys), rows in rows_by_shape.items():
+            rel_props = ", ".join(f"{k}: row.{k}" for k in keys)
+            query = f"""
+            UNWIND $rows AS row
+            MATCH (from) WHERE elementId(from) = row.from_element_id AND from.sketch_id = $sketch_id
+            MATCH (to) WHERE elementId(to) = row.to_element_id AND to.sketch_id = $sketch_id
+            MERGE (from)-[r:$($rel_type) {{{rel_props}}}]->(to)
+            """
+            params = {"rows": rows, "rel_type": rel_type, "sketch_id": sketch_id}
+            batch_operations.append((query, params))
 
         # Execute batch
         if not batch_operations:
@@ -389,7 +407,7 @@ class Neo4jGraphRepository:
             self._connection.execute_batch(batch_operations)
 
             return {
-                "edges_created": len(batch_operations),
+                "edges_created": sum(len(rows) for rows in rows_by_shape.values()),
                 "errors": errors,
             }
         except Exception as e:
